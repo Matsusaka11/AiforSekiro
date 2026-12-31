@@ -1,6 +1,24 @@
 # 更新记录
 
-[项目首页](README.md) · [v1.0.0 使用说明](docs/releases/v1.0.0.md) · [原始实验记录](docs/battle-prediction/release-r3.md)
+[项目首页](README.md) · [下载 Windows 交付包](https://github.com/Matsusaka11/AiforSekiro/releases/download/v1.1.0-rc.3/AiforSekiro-R3-Win64-Core.zip) · [v1.1.0-rc.3 发布说明](docs/releases/v1.1.0-rc.3.md) · [原始实验记录](docs/battle-prediction/release-r3.md)
+
+## [v1.1.0-rc.3](https://github.com/Matsusaka11/AiforSekiro/releases/tag/v1.1.0-rc.3) · 预发布版
+
+- 新版 Core 支持从原版 Steam PC 1.06 直接进入离线练习。ME3 随游戏加载练习组件，原版安装保持不变。初次使用无需另外准备素材。
+- 原有 Local 和独立文件导入改为可选项。源码用户可从同版 Core 一次导入运行组件及权重。个人模型与封版经验沿用原有路径。
+- 增加组件版本校验和本次游戏的加载状态检查。标题页已验证紫色贴图载入。战斗画面和回血待实机确认。[验证范围与操作说明](docs/releases/v1.1.0-rc.3.md)
+
+## v1.1.0-rc.2 · 本地候选版
+
+- 源码和 Windows Core 共用本机生成流程。支持混用独立原件和核验过的 R3 成品，或直接导入本机 Local ZIP。只有打包的 Data 档案时仍缺少独立素材。
+- 危字识别无需开发机截图。四场留出录像里，旧版 143 次预警有 140 次在 150 毫秒内配对。其中 136 次在同一帧触发。[查看验证方法和局限](docs/releases/v1.1.0-rc.2.md#验证范围)
+- 修正源码版首次个人训练覆盖永真封版权重的问题。旧版可原地升级，个人模型独立校准通过后再接管防御。
+
+## v1.1.0-rc.1 · 本地候选版
+
+- Windows Core 首次启动可从本机独立文件生成紫色武器、透明狼和连续再战资源，也可以复用已有 R3 Local 整包。仅有 Steam 打包档案时保留离线功能。
+- 校验通过后按用户缓存，更新时沿用个人经验和录像。资源不完整或出现额外文件时阻止启动练习。
+- 沿用可用的本机危字参考。缺少参考时使用实验性数值模型。防御权重、封版经验与控制触发条件保持不变。[查看说明](docs/releases/v1.1.0-rc.1.md)
 
 ## v1.0.0 · 2026-12-31
 

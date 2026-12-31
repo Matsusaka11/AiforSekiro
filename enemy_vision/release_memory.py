@@ -10,7 +10,23 @@ BASE = APP / "baseline" if PORTABLE else None
 HISTORY_SHA = "72240b145d4be74ac2a1d9086a9ec8281dc0036cec9a961e224db2e2d692324c"
 GLYPH_SHA = "5530865dab1a8b00efd058960077beb8bcb226da3e7c3cb1259d3ddbdb15e178"
 EMMA_SHA = "33fb53cdd977696c3e5d42f38fd459936027221ecf0d493c4974866441a4f38a"
+EMMA_SCOPE = ("emma", "front", None)
+EMMA_ARCHIVE = Path("outputs/teacher-memory-r3/emma/enemy-guard-3-front-unspecified.npz")
+SOURCE_BASE = Path("r3-baseline")
+SOURCE_EMMA = SOURCE_BASE / "emma" / EMMA_ARCHIVE.name
 SEEDED = ("genichiro", "monk", "emma")
+
+
+def edition():
+    if not PORTABLE:
+        return None
+    marker = APP / "PORTABLE-R3"
+    if marker.resolve() != marker:
+        raise ValueError("便携包版本文件不能重定向。")
+    name = marker.read_text("ascii").strip()
+    if name not in ("R3-20261231 Core", "R3-20261231 Local"):
+        raise ValueError("未知便携包版本。")
+    return name.split()[-1]
 
 
 def data_root():
@@ -70,11 +86,27 @@ def artifact(boss, name):
     return checked(BASE / "experience" / key, expected)
 
 
+def legacy_expert(outputs):
+    """Only the exact v1.0 source install counts as a legacy release, never a player's model."""
+    path = outputs / EMMA_ARCHIVE.relative_to("outputs")
+    if not path.is_file() or path.stat().st_size > 1_000_000:
+        return None
+    if path.resolve() != path.absolute():
+        raise ValueError("旧版永真模型不能重定向。")
+    raw = path.read_bytes()
+    return raw if sha256(raw).hexdigest() == EMMA_SHA else None
+
+
 def expert(boss, marker, speed):
-    if BASE is not None and (boss, marker, speed) == ("emma", "front", None):
-        path = BASE / "outputs/teacher-memory-r3/emma/enemy-guard-3-front-unspecified.npz"
+    if (boss, marker, speed) != EMMA_SCOPE:
+        return None
+    if BASE is not None:
+        return checked(BASE / EMMA_ARCHIVE, EMMA_SHA)
+    from . import encounters
+    path = encounters.ROOT / SOURCE_EMMA
+    if path.exists() or path.is_symlink():
         return checked(path, EMMA_SHA)
-    return None
+    return legacy_expert(encounters.ROOT)
 
 
 def field(boss, personal):

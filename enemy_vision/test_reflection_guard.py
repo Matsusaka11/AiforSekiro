@@ -390,6 +390,34 @@ class SharedIntegration(OfflineControlCase):
             learn(runs[-1],bank/"exploration.sqlite3")
 
     @unittest.skipUnless(find_spec("torch"), "requires training runtime")
+    def test_source_emma_keeps_frozen_guard_until_personal_calibration(self):
+        from . import release_memory as release, specialist_guard as weights
+        origin = shared.EXPORT.parents[2] / release.SOURCE_EMMA
+        if not origin.is_file():
+            self.skipTest("requires the source R3 weights installed by examples.install_weights")
+        sealed = release.checked(origin, release.EMMA_SHA)
+        base = self.root / release.SOURCE_EMMA
+        base.parent.mkdir(parents=True)
+        base.write_bytes(sealed)
+        runs = self.mock_fights(3, boss="emma")
+        live.main(["--live", "--marker", "front", "--specialist"])
+        first, second, third = (report.verify(run) for run in runs)
+        for result in first, second:
+            self.assertEqual(result["spec"]["controller"]["model"], release.EMMA_SHA)
+        for folder in runs:
+            opening = next(row for row in report.lines(folder / "teacher/exploration.jsonl")
+                           if row["kind"] == "plan")
+            settings = report.read(folder / "session.json")["guard_test"]["exploration"]
+            self.assertEqual(len(opening["warning_model"]), 64)
+            self.assertEqual(opening["warning_model"], settings["warning_model"])
+        personal = third["spec"]["controller"]
+        self.assertNotEqual(personal["model"], release.EMMA_SHA)
+        self.assertEqual(personal["training"], [first["uid"]])
+        self.assertEqual(personal["calibration"], second["uid"])
+        self.assertEqual(base.read_bytes(), sealed)
+        self.assertNotEqual(weights.location(*release.EMMA_SCOPE).read_bytes(), sealed)
+
+    @unittest.skipUnless(find_spec("torch"), "requires training runtime")
     def test_new_opponent_learns_calibrates_then_drives_next_battle_in_one_launch(self):
         boss = "sword_saint"
         runs = self.mock_fights(3,boss=boss)

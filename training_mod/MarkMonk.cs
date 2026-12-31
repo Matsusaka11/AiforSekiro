@@ -146,12 +146,22 @@ class MarkMonk {
             weapon.Sum(i => Triangles(result.Meshes[i])));
     }
 
+    internal static void MarkBoth(string source, bool front) {
+        MarkOne(source, "c5005", front);
+        MarkOne(source, "c5000", front);
+    }
+
+    internal static void MarkOne(string source, string id, bool front) {
+        if (id == "c5005") WriteModel(source, id, 17, 18, 22, front);
+        else if (id == "c5000") WriteModel(source, id, 24, 26, 36, front);
+        else throw new ArgumentException("Unknown Monk model.");
+    }
+
     static int Main(string[] args) {
         try {
             bool front = args.Length == 2 && args[1] == "--front-only";
             if (!front && args.Length != 1) throw new ArgumentException("MarkMonk <chr> [--front-only]");
-            WriteModel(args[0], "c5005", 17, 18, 22, front);
-            WriteModel(args[0], "c5000", 24, 26, 36, front);
+            MarkBoth(args[0], front);
             return 0;
         } catch (Exception e) {
             Console.Error.WriteLine(e.GetType().Name + ": " + e.Message);

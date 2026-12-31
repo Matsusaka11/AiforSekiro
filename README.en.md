@@ -1,14 +1,24 @@
 # AiforSekiro
 
-[中文](README.md) · [v1.0.0](docs/releases/v1.0.0.md#english-quick-start) · [Windows guide](portable/README.en.md) · [Replay](examples/README.md) · [Evaluation](docs/battle-prediction/release-r3.md) · [Code walkthrough](enemy_vision/README.md#english-walkthrough)
+[中文](README.md) · [Windows guide](portable/README.en.md) · [Replay](examples/README.md) · [Evaluation](docs/battle-prediction/release-r3.md) · [Code walkthrough](enemy_vision/README.md#english-walkthrough)
 
-An experimental agent that learns when to guard in *Sekiro: Shadows Die Twice*. It observes marked weapons, body contours and relative motion during boss rematches. A shared model handles unfamiliar opponents. After several practice fights, an independently calibrated specialist can take over guard timing.
+AiforSekiro learns when to guard in *Sekiro: Shadows Die Twice* boss rematches. Practice on your own or let the agent learn opponent-specific timing from past fights.
 
-| What you have | Where to start |
-| --- | --- |
-| A clone or **Code → Download ZIP** | [Read the fight log](#try-the-replay) with Python 3.11 or later. No game or third-party packages required. |
-| An extracted Windows build | Open `AiforSekiro.exe` and choose **离线回放** to run both guard models on the same inputs. The [English guide](portable/README.en.md) explains the Chinese controls. |
-| Just a browser | Compare the model alerts below and [trace the first guard press in fight 5](enemy_vision/README.md#english-walkthrough). |
+## [Download for Windows x64 (318.5 MiB)](https://github.com/Matsusaka11/AiforSekiro/releases/download/v1.1.0-rc.3/AiforSekiro-R3-Win64-Core.zip)
+
+**v1.1.0-rc.3 pre-release** · [Release notes](https://github.com/Matsusaka11/AiforSekiro/releases/tag/v1.1.0-rc.3) · [SHA-256 checksums](https://github.com/Matsusaka11/AiforSekiro/releases/download/v1.1.0-rc.3/SHA256SUMS.txt) · [Launcher screenshot](docs/media/windows-core.png)
+
+With Steam PC 1.06 installed, you only need the **Core ZIP** above. It includes the runtime, practice module, weights and experience from 33 fights. No separate assets, Python installation or training are required. **Code → Download ZIP** contains the source only.
+
+1. Back up your save. Open Steam and close the game. Extract the whole ZIP to a fresh folder, keeping the `app` directory.
+2. Open `AiforSekiro.exe`. When the launcher shows “可以启动练习”, select **启动练习** (Start practice). If detection fails, use **选择游戏** to select `sekiro.exe`.
+3. Choose an unlocked rematch and lock on. You can play manually. See the [controls and stop instructions](portable/README.en.md#local-practice) before enabling AI input.
+
+The practice module marks selected enemy weapons purple, hides Wolf and adds repeatable healing at low health during combat. Quit and launch the game normally through Steam to return to the original game.
+
+> A stock install reached the title screen and loaded the purple texture. In-combat weapon rendering, Wolf's transparency and repeated healing still need live verification. [Validation notes](docs/releases/v1.1.0-rc.3.md#english-quick-start)
+
+Without the game, choose **离线回放** (Offline replay) to run both guard models on the same 408 frames from Emma fight 5. Source users can [read the recorded decisions](#try-the-replay).
 
 ## When would each model guard?
 
@@ -51,9 +61,9 @@ This command reads the recorded scores and inputs. The two models raised their a
 
 ## What a new player inherits
 
-Both Windows builds include a read-only R3 snapshot. The Local build can use it in practice. A new profile starts with zero personal fights and can already use the Emma specialist that controlled fight 5.
+Both Windows builds include a read-only R3 snapshot. Both builds can use it after the practice files pass verification. A new profile starts with zero personal fights and can already use the Emma specialist that controlled fight 5.
 
-| Opponent | Recorded fights | Scored choices | Initial guard in the Local build |
+| Opponent | Recorded fights | Scored choices | Initial guard controller |
 | --- | ---: | ---: | --- |
 | Genichiro Ashina | 17 | 3,642 | Shared |
 | Corrupted Monk (illusion) | 11 | 1,106 | Shared |
@@ -65,7 +75,7 @@ New scores, recordings and personal models go under `%LOCALAPPDATA%\AiforSekiro\
 
 The R3 archive covers 33 practice fights, 608,994 frames and 5,834 scored choices. The router recognizes 19 rematches. The Folding Screen Monkeys and Divine Dragon are observation-only. The other 17 routes support control, with live evidence available for the three opponents above.
 
-The live setup requires Windows, the Steam PC 1.06 game, local practice assets, screen capture and read-only game state. This repository omits full recordings, game files, experience databases and trained weights. See the [setup requirements](docs/setup.md) before attempting live operation.
+Live practice uses Windows, Steam PC 1.06, Windows Graphics Capture and read-only observations. Core includes the practice module, ME3 and weights. The standalone source archive omits the executable, game data, personal experience databases and guard networks. See [setup instructions](docs/setup.md).
 
 Further reading in Chinese covers the [model architecture](docs/battle-prediction/README.md), [teacher feedback](teacher_training.md), [guard timing study](docs/battle-prediction/guard-trigger.md) and [build and release checklist](portable/README.md).
 

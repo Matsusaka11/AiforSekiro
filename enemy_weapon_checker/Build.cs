@@ -95,14 +95,18 @@ class Build {
     static FLVER ReadModel(string path) {
         return FLVER.Read(BND4.Read(path).Files.Single(e=>e.Name.EndsWith(".flver")).Bytes);
     }
-    static void Run(string[] args) {
+    internal static void Run(string[] args) {
+        Run(args, true);
+    }
+    internal static void Run(string[] args, bool texture) {
         if(args.Length!=5) throw new ArgumentException("Build originals solid.dds held-surfaces.txt new-package coverage.txt");
         string src=args[0],dst=args[3];
         Check(!Directory.Exists(dst) || !Directory.EnumerateFileSystemEntries(dst).Any(),"Use an empty output directory");
         Directory.CreateDirectory(Path.Combine(dst,"chr")); Directory.CreateDirectory(Path.Combine(dst,"other"));
-        var template=ReadModel(Path.Combine(src,@"chr\c9001.chrbnd.dcx")).Materials.Single(m=>m.MTD.EndsWith("M[A]_NoLight.mtd",StringComparison.OrdinalIgnoreCase));
+        var rows=File.ReadAllLines(args[2]);
+        var template=rows.Length == 0 ? null : ReadModel(Path.Combine(src,@"chr\c9001.chrbnd.dcx")).Materials.Single(m=>m.MTD.EndsWith("M[A]_NoLight.mtd",StringComparison.OrdinalIgnoreCase));
         var report=new List<string>(); int models=0;
-        foreach(var group in File.ReadAllLines(args[2]).Select(l=>l.Split('\t')).GroupBy(r=>r[0])) {
+        foreach(var group in rows.Select(l=>l.Split('\t')).GroupBy(r=>r[0])) {
             string name=group.Key+".chrbnd.dcx";
             string path=Path.Combine(src,"chr",name);
             byte[] file=File.ReadAllBytes(path);
@@ -116,12 +120,14 @@ class Build {
             Check(saved.Files.Count==chr.Files.Count && saved.Files.Zip(chr.Files,(a,b)=>a.ID==b.ID && a.Name==b.Name && a.Flags==b.Flags && a.Bytes.SequenceEqual(b.Bytes)).All(v=>v),"Binder round trip: "+name);
             models++;
         }
-        const string sys=@"other\systex.tpf.dcx";
-        var tpf=TPF.Read(Path.Combine(src,sys));
-        var dds=File.ReadAllBytes(args[1]);
-        foreach(string name in new[]{TextureName,TextureName+"_l"}) tpf.Textures.Add(new TPF.Texture(name,0,0,0,dds));
-        tpf.Write(Path.Combine(dst,sys));
-        Check(TPF.Read(Path.Combine(dst,sys)).Textures.Skip(tpf.Textures.Count-2).All(t=>t.Bytes.SequenceEqual(dds)),"DDS round trip");
+        if(texture) {
+            const string sys=@"other\systex.tpf.dcx";
+            var tpf=TPF.Read(Path.Combine(src,sys));
+            var dds=File.ReadAllBytes(args[1]);
+            foreach(string name in new[]{TextureName,TextureName+"_l"}) tpf.Textures.Add(new TPF.Texture(name,0,0,0,dds));
+            tpf.Write(Path.Combine(dst,sys));
+            Check(TPF.Read(Path.Combine(dst,sys)).Textures.Skip(tpf.Textures.Count-2).All(t=>t.Bytes.SequenceEqual(dds)),"DDS round trip");
+        }
         File.WriteAllLines(args[4],report,new UTF8Encoding(true));
         Console.WriteLine("{0} character models, {1} reviewed draws",models,report.Count);
     }

@@ -1,6 +1,5 @@
 """Build a new Windows directory without copying a checkout, user history or game installation."""
 import argparse
-from hashlib import sha256
 import os
 from pathlib import Path, PurePosixPath
 import shutil
@@ -14,6 +13,7 @@ from training_mod import assemble, reflection_loop
 from .versions import ME3, WEIGHTS, WEIGHT_ARCHIVE, digest, verify
 from .icon import icon
 from .archives import experience_files, write_weights
+from . import game_practice
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -21,7 +21,9 @@ PRODUCT = "AiforSekiro"
 EXAMPLES = ("__init__.py", "replay.py", "weights.sha256", "emma-results.json",
             "emma-inputs.csv", "emma-scores.csv", "emma-features.npz")
 TRAINING = ("__init__.py", "assemble.py", "loop_check.py", "reflection_loop.py", "reflections.py",
-            "reflections-106.sha256", "shura.sha256")
+            "reflections-106.sha256", "shura.sha256", "MarkMonk.cs")
+PLAYER = ("__init__.py", "player.py", "versions.py", "windows-x64.sha256", "practice_tools.py", "game_practice.py",
+          "prepare.py", "practice_recipe.py", "practice_zip.py", "recipe.sha256", "PracticeBuild.cs")
 
 
 def copy(source, target):
@@ -74,7 +76,7 @@ def baseline(dest, history, weights):
     dest.mkdir()
     write_weights(weights, dest / WEIGHT_ARCHIVE)
     verify(dest / WEIGHT_ARCHIVE, WEIGHTS)
-    install(dest / WEIGHT_ARCHIVE, dest)
+    install(dest / WEIGHT_ARCHIVE, dest, portable=True)
     for name, data in experience_files(history):
         member = dest / "experience" / name
         member.parent.mkdir(parents=True, exist_ok=True)
@@ -93,12 +95,10 @@ def local_assets(app, prepared):
         part = Path("loop/event") / fight.file
         copy(source / part, target / part)
     reflection_loop.verify_package(target / "loop")
-    from enemy_vision.exploration import Warning
-    refs = prepared / "outputs/teacher-live/run-8441-17528/student"
-    glyphs = b"".join(pattern.tobytes() for pattern, _ in Warning(refs).patterns)
-    if sha256(glyphs).hexdigest() != bank.GLYPH_SHA:
-        raise ValueError("Unexpected warning reference templates")
-    (app / "baseline/warning.bin").write_bytes(glyphs)
+    # Local installations may retain a verified legacy template. No private recordings are required.
+    reference = prepared / "baseline/warning.bin"
+    if reference.exists():
+        (app / "baseline/warning.bin").write_bytes(bank.checked(reference, bank.GLYPH_SHA))
 
 
 def program_paths():
@@ -108,11 +108,13 @@ def program_paths():
         if Path(name).name != name or not name.endswith(".py"):
             raise ValueError("Unexpected module path")
         yield "enemy_vision/" + name
-    for folder, files in (("examples", EXAMPLES), ("training_mod", TRAINING),
-                          ("portable", ("__init__.py", "player.py", "versions.py", "windows-x64.sha256"))):
+    for folder, files in (("examples", EXAMPLES), ("training_mod", TRAINING), ("portable", PLAYER),
+                          ("enemy_weapon_checker", ("Build.cs", "held-surfaces.txt", "solid.py")),
+                          ("pose_capture", ("HideWolf.cs",)), ("enemy_vision", ("peril-signal.json",))):
         for name in files:
             yield folder + "/" + name
     yield from ("NOTICE.md", "LICENSE", "DATA_LICENSE.md", "portable/THIRD_PARTY.md")
+    yield from ("portable/native/" + name + "-LICENSE.txt" for name in game_practice.LICENSES)
 
 
 def program(app):
@@ -152,6 +154,8 @@ def main(argv=None):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--local-assets", type=Path, help="Local prepared project. Never upload its output.")
     parser.add_argument("--unpacked", action="store_true", help="Build and verify without creating a ZIP")
+    parser.add_argument("--native", type=Path, default=ROOT/".build/native/R3Practice.dll",
+                        help="Pinned R3Practice build for Core")
     args = parser.parse_args(argv)
     output = args.destination.resolve()
     folder = output / PRODUCT
@@ -161,6 +165,8 @@ def main(argv=None):
     edition = "Local" if args.local_assets else "Core"
     (app / "PORTABLE-R3").write_text(f"R3-20261231 {edition}\n", encoding="ascii")
     program(app)
+    if not args.local_assets:
+        copy(verify(args.native.resolve(), game_practice.SHA), app/game_practice.MODULE)
     for name, expected in ME3.items():
         copy(verify(args.me3 / name, expected), app / "me3" / name)
     baseline(app / "baseline", args.history, args.weights)

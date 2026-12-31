@@ -85,18 +85,45 @@ def loader():
     print("ME3 0.13.0 已核对，使用包内加载器。")
 
 
+def practice_paths():
+    from .prepare import active_cache
+    root = active_cache()
+    if root is not None:
+        return root / "package-monk-front", root / "loop"
+    return VISUAL, EVENTS
+
+
 def check_assets(*, game):
+    from . import game_practice as runtime
     from training_mod.assemble import verify_front
     from training_mod.reflection_loop import verify_package
     from enemy_vision.exploration import Warning
-    if not VISUAL.is_dir() or not EVENTS.is_dir() or not (release.BASE / "warning.bin").is_file():
-        raise ValueError("缺少本机练习资源。核心包可以离线回放，实机需要完整的本地版。")
-    count = len(verify_front(VISUAL))
-    if EVENTS.resolve() != EVENTS or any(p.is_symlink() or p.is_junction() for p in EVENTS.rglob("*")):
-        raise ValueError("禁止重定向练习事件目录。")
-    total = verify_package(EVENTS, game=game)
-    Warning()
-    print(f"已核对 {count} 份正向紫色武器和透明狼资源、19 张地图、{total} 个练习事件及危字模板。")
+    visual, events = practice_paths()
+    if release.edition() == "Core" and runtime.selected(visual.parent):
+        from training_mod import loop_check
+        from .prepare import check_location
+        check_location(release.data_root(), loop_check.GAME)
+        runtime.verify_profile(visual.parent, loop_check.GAME)
+        Warning()
+        print("已核对 PC 1.06、自动练习组件与危字模型。实际效果在游戏加载时应用。")
+        return
+    if not visual.is_dir() or not events.is_dir():
+        raise ValueError("缺少本机练习配置。请打开启动器自动准备，或运行 --prepare。")
+    if release.edition() == "Core":
+        from .prepare import check_location, verify_set
+        from training_mod import loop_check
+        if game:
+            check_location(release.data_root(), loop_check.GAME)
+            verify(loop_check.GAME / "sekiro.exe", loop_check.GAME_SHA)
+        count, total = verify_set(visual.parent)
+    else:
+        count = len(verify_front(visual))
+        if events.resolve() != events or any(p.is_symlink() or p.is_junction() for p in events.rglob("*")):
+            raise ValueError("禁止重定向练习事件目录。")
+        total = verify_package(events, game=game)
+    detector = Warning()
+    print("危字识别使用" + ("本机原版参考。" if detector.patterns else "便携数值模型。"))
+    print(f"已核对 {count} 份正向紫色武器和透明狼资源、19 张地图、{total} 个练习事件及危字识别。")
 
 
 def verify_bank():
@@ -180,13 +207,16 @@ def self_test():
         card, _ = specialist_control.choose("emma", "front", None, "specialist")
         if not card or card["model"] != release.EMMA_SHA:
             raise ValueError("永真专属防御未生效。")
-        edition = (APP / "PORTABLE-R3").read_text("ascii").strip()
-        if edition not in ("R3-20261231 Local", "R3-20261231 Core"):
-            raise ValueError("未知便携包版本。")
-        if edition.endswith("Local") or any(p.exists() for p in (VISUAL, EVENTS, release.BASE / "warning.bin")):
+        if release.edition() == "Local":
             check_assets(game=False)
         else:
-            print("核心包不含游戏衍生资源，可使用离线回放。")
+            from enemy_vision.exploration import Warning
+            Warning()
+            if any(p.exists() for p in (VISUAL, EVENTS, release.BASE / "warning.bin")):
+                raise ValueError("核心包内不应包含游戏衍生资源。")
+            from .game_practice import module
+            module()
+            print("核心包的危字模型与自动练习组件已核对。离线自检不访问游戏。")
         replay()
         training_probe()
         if encounters.ROOT.exists():
@@ -194,9 +224,14 @@ def self_test():
         print("自检通过。整个过程没有启动游戏或写入玩家经验。")
 
 
-def launch_args(game):
-    return [str(LOADER), "--crash-reporting=false", "launch", "-g", "sekiro", "--online=false",
-            "--exe", str(game / "sekiro.exe"), "--package", str(VISUAL), "--package", str(EVENTS)]
+def launch_args(game, *, executable=None, packages=None):
+    from . import game_practice as runtime
+    visual, events = packages or practice_paths()
+    command = [str(executable or LOADER), "--crash-reporting=false", "launch", "-g", "sekiro",
+               "--online=false", "--exe", str(game / "sekiro.exe")]
+    if runtime.selected(visual.parent):
+        return command + ["--native", str(runtime.verify_profile(visual.parent, game))]
+    return command + ["--package", str(visual), "--package", str(events)]
 
 
 def launch(game):
@@ -216,10 +251,22 @@ def launch(game):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     modes = parser.add_mutually_exclusive_group(required=True)
-    for action in ("locate", "data", "replay", "self-test", "check", "dry-run", "launch", "simulate", "live", "stop"):
+    for action in ("locate", "data", "replay", "self-test", "list-sources", "prepare", "check", "dry-run", "launch",
+                   "simulate", "live", "stop"):
         modes.add_argument("--" + action, dest="mode", action="store_const", const=action)
     parser.add_argument("--game", type=Path, help="sekiro.exe or its directory")
+    parser.add_argument("--source", type=Path, help="PC 1.06 or R3 Local inputs, as a folder or ZIP")
+    parser.add_argument("--fetch-tool", action="store_true", help="Allow a verified Yabber download for this preparation")
+    parser.add_argument("--loaded", action="store_true", help="Include the running game's practice status with --check")
     args = parser.parse_args(argv)
+    if args.loaded and args.mode != "check":
+        parser.error("--loaded requires --check")
+    if args.mode != "prepare" and (args.source or args.fetch_tool):
+        parser.error("--source and --fetch-tool require --prepare")
+    if args.mode == "list-sources":
+        from .practice_recipe import source_names
+        print("\n".join(source_names()))
+        return 0
     if args.mode == "locate":
         print(find_game(args.game))
         return
@@ -247,8 +294,32 @@ def run(args):
     os.environ["SEKIRO_GAME_DIR"] = str(game)
     print(f"游戏目录　{game}\n个人目录　{release.data_root()}", flush=True)
     loader()
+    if args.mode == "prepare":
+        # No game, capture or control callback is reachable from preparation.
+        from . import prepare, practice_tools
+        from enemy_vision.exploration import Warning
+        verify_bank()
+        if release.edition() == "Local":
+            check_assets(game=True)
+        else:
+            try:
+                prepare.prepare(game, source=args.source, fetch=args.fetch_tool)
+            except practice_tools.NeedTool as exc:
+                print(exc)
+                return practice_tools.TOOL_EXIT
+            except prepare.NeedSource as exc:
+                print(exc)
+                return prepare.MISSING_EXIT
+            detector = Warning()
+            print("危字识别使用" + ("本机原版参考。" if detector.patterns else "便携数值模型。"))
+        return 0
+    from . import game_practice as runtime, prepare
+    if release.edition() == "Core" and not prepare.active_cache().exists() and runtime.stock(game):
+        prepare.prepare(game)
     check_assets(game=True)
     verify_bank()
+    if args.mode == "check" and getattr(args, "loaded", False) and runtime.selected(prepare.active_cache()):
+        runtime.report_running()
     if args.mode == "dry-run":
         print(json.dumps(launch_args(game), ensure_ascii=False))
         print("仅显示启动计划，未启动游戏。")
@@ -271,7 +342,7 @@ def run(args):
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except KeyboardInterrupt:
         sys.exit("已停止。")
     except (OSError, RuntimeError, ValueError, KeyError, sqlite3.Error, subprocess.SubprocessError,

@@ -40,12 +40,12 @@ sealed class Launcher : Form
     static readonly Color Line = Color.FromArgb(211, 220, 229);
     readonly Label path, status;
     readonly TextBox log;
-    readonly Button browse, check, play, observe, live, stop, replay, data;
+    readonly Button browse, materials, check, play, observe, live, stop, replay, data;
     readonly Panel controls;
     readonly bool local;
-    bool busy, watching, stopping, closeAfter;
+    bool busy, watching, stopping, closeAfter, ready;
     int session;
-    string game;
+    string game, source;
 
     static Font Face(float size, bool bold)
     {
@@ -89,24 +89,25 @@ sealed class Launcher : Form
         AutoScroll = true;
         MaximizeBox = false;
         BackColor = Snow;
-        local = Directory.Exists(Path.Combine(App, "training_mod", "package-monk-front")) &&
-                Directory.Exists(Path.Combine(App, "training_mod", "loop")) &&
-                File.Exists(Path.Combine(App, "baseline", "warning.bin"));
+        string marker = Path.Combine(App, "PORTABLE-R3");
+        local = File.Exists(marker) && File.ReadAllText(marker).Trim() == "R3-20261231 Local";
         var header = new Banner { Bounds = new Rectangle(0,0,868,88) };
         Controls.Add(header);
         Caption(header, "AiforSekiro", 89, 10, 229, 42, 20, Color.White, true);
         Caption(header, "R3   /   再战练习", 93, 48, 310, 25, 10, Color.FromArgb(172,192,213), false);
-        Caption(header, local ? "本地整包   ·   ME3 0.13.0" : "核心包   ·   离线回放",
+        Caption(header, local ? "本地整包   ·   ME3 0.13.0" : "核心包   ·   自动练习",
                 642, 16, 211, 27, 10, Color.FromArgb(127,231,201), true);
         Caption(header, "Windows x64   /   PC 1.06", 642, 43, 218, 23, 9, Color.FromArgb(191,207,224), false);
 
         controls = new Panel { Bounds = new Rectangle(24,106,820,225), BackColor = Color.White };
         Controls.Add(controls);
-        Section(controls, "01", "游戏位置", 12);
-        path = Caption(controls, "正在查找 Steam 游戏目录…", 24, 47, 507, 38, 9.5f, Ink, false);
+        Section(controls, "01", "游戏与环境", 12);
+        Caption(controls, "自动识别 Steam 版只狼，练习时应用紫色武器、透明狼和循环回血。", 259, 12, 540, 27, 9, Sub, false);
+        path = Caption(controls, "正在查找 Steam 游戏目录…", 24, 47, 379, 38, 9.5f, Ink, false);
         path.BackColor = Snow;
         path.Padding = new Padding(8,0,4,0);
-        browse = ActionButton(controls, "选择游戏", 545, 47, 115, Color.White, Ink);
+        browse = ActionButton(controls, "选择游戏", 415, 47, 115, Color.White, Ink);
+        materials = ActionButton(controls, "导入旧包", 542, 47, 118, Color.White, Ink);
         check = ActionButton(controls, "环境检查", 672, 47, 124, Ink, Color.White);
         Section(controls, "02", "再战练习", 100);
         Caption(controls, "先启动练习，再选择观察或实战。实战会发送按键并更新个人经验。", 259, 100, 540, 27, 9, Sub, false);
@@ -130,15 +131,19 @@ sealed class Launcher : Form
             ScrollBars = ScrollBars.Vertical, WordWrap = true, MaxLength = 0, TabStop = false };
         output.Controls.Add(log);
         Append(local ? "先打开 Steam 并退出原版游戏。点“环境检查”可核对安装，不会启动游戏或发按键。"
-                     : "核心包可离线复算永真片段。实机练习需要含紫色武器、透明狼和练习事件的本地整包。");
+                     : "打开 Steam 并退出原版游戏。准备完成后直接点“启动练习”，新用户无需导入旧包。");
         Append("练习时使用 16∶9 窗口并保留战斗界面，选择再战后锁定敌人。");
         Append("攻击 / 防御使用鼠标左 / 右键，垫步为空格，跳跃为 Shift，锁定为 U，移动为 WASD。");
         Append("录制会占用磁盘。请预留足够空间，停止后等复盘完成再关闭。");
         SetBusy(true, false);
         Shown += async (s,e) => await Locate();
-        browse.Click += (s,e) => Browse();
+        browse.Click += async (s,e) => await Browse();
+        materials.Click += async (s,e) => await ChooseMaterials();
         data.Click += (s,e) => OpenData();
-        check.Click += async (s,e) => await Execute("--check", "检查环境");
+        check.Click += async (s,e) => {
+            if (!ready) await Prepare();
+            if (ready && !closeAfter) await Execute("--check --loaded", "检查环境");
+        };
         replay.Click += async (s,e) => await Execute("--replay", "离线回放");
         play.Click += async (s,e) => await Execute("--launch", "启动练习");
         observe.Click += async (s,e) => await Execute("--simulate", "观察与录制");
@@ -157,8 +162,22 @@ sealed class Launcher : Form
     {
         busy = isBusy;
         watching = recording;
-        browse.Enabled = !busy && local;
-        check.Enabled = play.Enabled = observe.Enabled = live.Enabled = !busy && local && game != null;
+        browse.Enabled = !busy;
+        materials.Enabled = !busy && !local && game != null;
+        check.Enabled = !busy && game != null;
+        play.Enabled = observe.Enabled = live.Enabled = !busy && ready && game != null;
+        bool needGame = !busy && game == null;
+        browse.BackColor = needGame ? Green : Color.White;
+        browse.ForeColor = needGame ? Color.White : Ink;
+        materials.BackColor = Color.White;
+        materials.ForeColor = Ink;
+        browse.FlatAppearance.MouseOverBackColor = needGame ? ControlPaint.Light(Green, .10f) : Snow;
+        materials.FlatAppearance.MouseOverBackColor = Snow;
+        play.BackColor = play.Enabled ? Green : Snow;
+        play.FlatAppearance.BorderSize = play.Enabled ? 0 : 1;
+        observe.BackColor = observe.Enabled ? Color.White : Snow;
+        live.BackColor = live.Enabled ? Color.White : Snow;
+        check.BackColor = check.Enabled ? Ink : Snow;
         replay.Enabled = !busy;
         stop.Enabled = recording && !stopping;
         stop.ForeColor = recording ? Rust : Sub;
@@ -172,14 +191,16 @@ sealed class Launcher : Form
     }
     void SetGame(string directory)
     {
+        ready = false;
+        source = null;
         game = directory;
         path.Text = directory == null ? "没有找到游戏，请选择 sekiro.exe" : Path.Combine(directory,"sekiro.exe");
         SetBusy(false, false);
-        status.Text = directory == null ? "未找到游戏，可离线回放" : "待命，未启用控制";
+        source = null;
+        status.Text = directory == null ? "未找到游戏，可离线回放" : "等待检查练习环境";
     }
     async Task Locate()
     {
-        if (!local) { SetGame(null); path.Text = "当前为离线核心包"; status.Text = "离线模式"; return; }
         string found = null;
         try
         {
@@ -188,15 +209,60 @@ sealed class Launcher : Form
         }
         catch (Exception err) { SetGame(null); Append(err.Message); }
         if (closeAfter) Close();
+        else if (game != null) await Prepare();
     }
-    void Browse()
+    async Task Browse()
     {
         using (var d = new OpenFileDialog { Title = "选择 Steam 版只狼 1.06", Filter = "Sekiro|sekiro.exe",
                                              CheckFileExists = true, Multiselect = false, RestoreDirectory = true })
         {
             if (d.ShowDialog(this) == DialogResult.OK &&
                 String.Equals(Path.GetFileName(d.FileName), "sekiro.exe", StringComparison.OrdinalIgnoreCase))
+            {
                 SetGame(Path.GetDirectoryName(d.FileName));
+                await Prepare();
+            }
+        }
+    }
+    async Task ChooseMaterials()
+    {
+        if (busy || game == null || local) return;
+        using (var d = new FolderBrowserDialog {
+            Description = "选择 1.06 素材目录、R3 Local 目录，或存放原名 Local ZIP 的文件夹",
+            ShowNewFolderButton = false })
+        {
+            if (d.ShowDialog(this) != DialogResult.OK) return;
+            source = d.SelectedPath;
+        }
+        await Prepare();
+    }
+    async Task Prepare()
+    {
+        if (busy || game == null) return;
+        ready = false;
+        SetBusy(true, false);
+        status.ForeColor = Green;
+        status.Text = "正在准备练习环境…";
+        try
+        {
+            int code = await Run("--prepare", Append);
+            if (code == 14 && !closeAfter)
+            {
+                var reply = MessageBox.Show(this,
+                    "需要 Yabber 1.3.1 中的 SoulsFormats.dll。是否从上游 GitHub 下载约 225 KiB 并核对校验值？\n\n" +
+                    "只读取工具库，不上传游戏文件。也可取消，把原版 Yabber.1.3.1.zip 放进素材目录后重试。",
+                    "本机生成工具", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+                if (reply == DialogResult.Yes) code = await Run("--prepare --fetch-tool", Append);
+            }
+            ready = code == 0;
+            status.ForeColor = ready ? Green : Rust;
+            status.Text = ready ? "可以启动练习，控制未开启" : "未就绪，请查看运行记录";
+        }
+        catch (Exception err) { Append(err.Message); status.Text = "准备失败，可离线回放"; }
+        finally
+        {
+            SetBusy(false, false);
+            if (closeAfter) Close();
         }
     }
     void OpenData()
@@ -206,8 +272,14 @@ sealed class Launcher : Form
             string p = Environment.GetEnvironmentVariable("AIFORSEKIRO_DATA");
             if (String.IsNullOrEmpty(p))
                 p = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AiforSekiro", "R3");
-            if (!Path.IsPathRooted(p) || Path.GetFullPath(p).StartsWith(Root, StringComparison.OrdinalIgnoreCase))
-                throw new IOException("个人目录必须独立于程序目录。");
+            if (!Path.IsPathRooted(p)) throw new IOException("个人目录必须为绝对路径。");
+            p = Path.GetFullPath(p).TrimEnd('\\', '/') + "\\";
+            if (p.Equals(Path.GetPathRoot(p), StringComparison.OrdinalIgnoreCase) ||
+                p.StartsWith(Root, StringComparison.OrdinalIgnoreCase) ||
+                Root.StartsWith(p, StringComparison.OrdinalIgnoreCase) ||
+                (game != null && (p.StartsWith(game + "\\", StringComparison.OrdinalIgnoreCase) ||
+                                  (game + "\\").StartsWith(p, StringComparison.OrdinalIgnoreCase))))
+                throw new IOException("个人目录必须独立于程序和游戏目录。");
             Directory.CreateDirectory(p);
             Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Path.GetFullPath(p) + "\"") { UseShellExecute = false });
         }
@@ -221,6 +293,9 @@ sealed class Launcher : Form
             RedirectStandardOutput = true, RedirectStandardError = true,
             StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
         if (game != null) start.EnvironmentVariables["SEKIRO_GAME_DIR"] = game;
+        start.EnvironmentVariables.Remove("AIFORSEKIRO_SOURCE");
+        if (source != null && mode.StartsWith("--prepare", StringComparison.Ordinal))
+            start.EnvironmentVariables["AIFORSEKIRO_SOURCE"] = source;
         using (var p = new Process { StartInfo = start })
         {
             DataReceivedEventHandler output = (s, e) => {
@@ -248,6 +323,7 @@ sealed class Launcher : Form
         try
         {
             int code = await Run(mode, Append);
+            if (code != 0 && mode != "--replay") ready = false;
             status.ForeColor = code == 0 ? Green : Rust;
             status.Text = code == 0 ? label + "已结束" : "未完成，请查看运行记录";
         }

@@ -50,7 +50,8 @@ class Routing(unittest.TestCase):
         self.launch.assert_not_called()
 
     def test_only_the_bundled_loader_and_reviewed_packages_are_selected(self):
-        args = player.launch_args(self.root)
+        with patch("portable.prepare.active_cache", return_value=None):
+            args = player.launch_args(self.root)
         self.assertEqual(Path(args[0]), player.APP / "me3/bin/me3.exe")
         self.assertNotIn(os.environ["ME3"], args)
         self.assertIn("--online=false", args)
@@ -91,7 +92,8 @@ class Routing(unittest.TestCase):
             player_actions.assert_not_called()
 
     def test_core_cannot_be_used_as_a_complete_practice_environment(self):
-        with patch.object(player, "VISUAL", self.root / "missing"), self.assertRaises(ValueError):
+        with patch("portable.prepare.active_cache", return_value=None), \
+                patch.object(player, "VISUAL", self.root / "missing"), self.assertRaises(ValueError):
             player.check_assets(game=False)
 
     def test_only_a_valid_directory_of_90_assets_passes_the_compact_check(self):

@@ -38,17 +38,36 @@ class NoState(Exception):
 def check_installation(boss=encounters.DEFAULT):
     if sys.platform != "win32" or ct.sizeof(ct.c_void_p) != 8:
         raise OSError("采集需要 64 位 Windows 和 64 位 Python。")
-    path = (loop.GAME / "sekiro.exe").resolve(strict=True)
+    from portable.prepare import active_cache
+    cache = active_cache()
+    game = loop.GAME
+    if cache is not None:
+        from portable.player import find_game
+        game = find_game()
+    path = (game / "sekiro.exe").resolve(strict=True)
     with path.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != loop.GAME_SHA:
             raise ValueError("游戏文件与本机已核对的 PC 1.06 版本不符。")
-    if boss!=encounters.DEFAULT:
-        if boss!=encounters.AUTO and boss not in encounters.BY_KEY:
-            raise ValueError("未知的再战。")
-        from training_mod.reflection_loop import verify_package
-        verify_package()
+    if boss!=encounters.AUTO and boss not in encounters.BY_KEY:
+        raise ValueError("未知的再战。")
+    from portable import game_practice
+    if game_practice.selected(cache):
+        game_practice.verify_profile(cache, game)
         return path
-    blob = loop.OUTPUT.read_bytes()
+    event = loop.OUTPUT
+    if cache is not None:
+        practice = cache / "loop"
+        event = practice / "event" / event.name
+    else:
+        practice = None
+    if boss!=encounters.DEFAULT:
+        from training_mod.reflection_loop import verify_package
+        if practice is not None:
+            verify_package(practice)
+        else:
+            verify_package()
+        return path
+    blob = event.read_bytes()
     loop.verify(blob)
     events, _ = loop.decode(zlib.decompress(blob[76:]))
     gauges = set()
@@ -110,6 +129,11 @@ class Sekiro106:
                 raise ct.WinError(ct.get_last_error())
             if Path(buf.value).resolve(strict=True) != expected:
                 raise ValueError("前台窗口不属于已校验的只狼安装。")
+            from portable import game_practice, prepare
+            self.runtime = game_practice.selected(prepare.active_cache())
+            self.loaded = None
+            if self.runtime:
+                game_practice.snapshot(self.pid).validate()
             module, needed = wt.HMODULE(), wt.DWORD()
             if not self.api.modules(self.handle, ct.byref(module), ct.sizeof(module), ct.byref(needed)):
                 raise ct.WinError(ct.get_last_error())
@@ -132,6 +156,12 @@ class Sekiro106:
         if self.window.foreground() != self.hwnd:
             raise NoState("focus_lost")
         state = self._world.sample()
+        if self.runtime:
+            boss = encounters.key(state["target_id"])
+            if self.loaded != boss:
+                from portable import game_practice
+                game_practice.snapshot(self.pid).validate(boss)
+                self.loaded = boss
         if self.window.foreground() != self.hwnd:
             raise NoState("focus_lost")
         return state

@@ -72,6 +72,7 @@ teacher_live.py
 teacher_stream.py
 train_motion.py
 transfer_report.py
+warning_features.py
 weapon_geometry.py
 weapon_guard.py
 weapon_track.py

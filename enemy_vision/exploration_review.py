@@ -226,6 +226,8 @@ def audit(frames, actions, journal, cfg, *, states=None):
                 raise ValueError("主动离墙设置与首帧记录不一致。")
             if not plans and row.get("wall_plan")!=wall_plan:
                 raise ValueError("脱困计划与首帧记录不一致。")
+            if not plans and row.get("warning_model") != cfg["exploration"].get("warning_model"):
+                raise ValueError("危字识别模型与首帧记录不一致。")
             if not plans and row.get("rise_version") != rise_version:
                 raise ValueError("受击起身配置与首帧不一致。")
             if (not plans and row.get("approach_version") != approach_version

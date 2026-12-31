@@ -6,8 +6,12 @@ import zlib
 
 if __package__:
     from . import loop_check as mod
+    from portable.prepare import active_cache
+    cache = active_cache()
+    PACKAGE = cache / "loop" if cache else mod.OUTPUT.parent.parent
 else:
     import loop_check as mod
+    PACKAGE = mod.OUTPUT.parent.parent
 
 
 def evaluate(body, flags, hp, bars):
@@ -50,11 +54,11 @@ def evaluate(body, flags, hp, bars):
     return effects
 
 
-@unittest.skipUnless(mod.OUTPUT.parent.is_dir(), "requires the local 1.06 event package")
+@unittest.skipUnless((PACKAGE / "event").is_dir(), "requires the local 1.06 event package")
 class LoopTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.blob = mod.OUTPUT.read_bytes()
+        cls.blob = (PACKAGE / "event" / mod.OUTPUT.name).read_bytes()
         mod.verify(cls.blob)
         cls.events = mod.decode(zlib.decompress(cls.blob[76:]))[0]
 

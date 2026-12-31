@@ -47,6 +47,8 @@ __pycache__/
 !.env.example
 /enemy_weapon_checker/genichiro-katana.png
 # Keep recordings, weights and game archives out of source commits.
+/sources/
+*.index
 *.npz
 !/examples/emma-features.npz
 *.pt

@@ -290,8 +290,8 @@ class WarningTests(TestCase):
         rng=np.random.default_rng(19)
         test=rng.integers(0,255,(540,960,3),dtype=np.uint8)
         with patch.object(Path,"read_bytes",return_value=cv2.imencode(".jpg",test)[1].tobytes()):
-            self.detector=Warning(closeup=True)
-            self.standard=Warning()
+            self.detector=Warning(Path("synthetic"),closeup=True)
+            self.standard=Warning(Path("synthetic"))
         self.image=np.zeros_like(test)
 
     def test_negative_template_match_is_zero_in_both_views(self):

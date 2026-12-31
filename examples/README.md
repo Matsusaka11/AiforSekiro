@@ -20,7 +20,7 @@ python -B -S -m examples.replay
 
 ## 用模型复算
 
-需要独立的 `AiforSekiro-R3-weights.zip`。仓库未附带这个压缩包，未拿到它时仍可运行上一节。把文件放到仓库根目录或在最后一条命令中传入它的实际路径。以下命令在 Windows x64、Python 3.14.3 下使用。
+使用源码复算时，请[下载独立权重包](https://github.com/Matsusaka11/AiforSekiro/releases/download/v1.1.0-rc.3/AiforSekiro-R3-weights.zip)。Windows Core 已内置这些权重，直接点 **离线回放** 即可。把文件放到仓库根目录或在最后一条命令中传入它的实际路径。以下命令在 Windows x64、Python 3.14.3 下使用。
 
 ```powershell
 python -m venv .venv

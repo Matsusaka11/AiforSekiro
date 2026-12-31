@@ -11,15 +11,15 @@ ROOT = Path(__file__).resolve().parents[1]
 # The only two binary files in the source download have been reviewed individually.
 BINARY = {
     "examples/emma-features.npz": "ee9fa22060c552bbdb240b4807e8943043d7b654d54c5ed4f8ca0b4d38ca0561",
-    "docs/media/windows-core.png": "08cd2095708e0bf3097dccbd9a44761975799961ff5c563a8c3f3669f759c945",
+    "docs/media/windows-core.png": "6280cb6edb16ddc7ee220d31a88764d6633eb38fc6d750f50ca2dd7334a31ca5",
 }
 REPORTS = {"outputs/teacher-audit/20261226-context-size/README.md",
            "outputs/teacher-audit/20261229-current-frame/README.md"}
 PRIVATE = {".build", "downloads", "video", ".venv", ".git", ".codex", ".agents", "prompt",
-           "app", "runtime", "me3", "baseline", "AGENTS.md", "HANDOFF.md", "PORTABLE-R3"}
+           "app", "runtime", "me3", "baseline", "sources", "AGENTS.md", "HANDOFF.md", "PORTABLE-R3"}
 UNPUBLISHED = {".db", ".db3", ".sqlite", ".sqlite3", ".jsonl", ".log", ".whl", ".zip",
                ".7z", ".rar", ".mp4", ".mkv", ".jpg", ".jpeg", ".webp", ".gif", ".png",
-               ".bin", ".exe", ".dll", ".dcx", ".bhd", ".bdt", ".emevd", ".npz", ".npy",
+               ".bin", ".exe", ".dll", ".dcx", ".bhd", ".bdt", ".index", ".emevd", ".npz", ".npy",
                ".pt", ".pth", ".onnx", ".key", ".p12", ".pfx", ".pem", ".bundle"}
 PERSONAL = re.compile(r"(?i)(?:[a-z]:[\\/]+users[\\/]+[^\\/\s]+|/(?:Users|home)/[^/\s]+/)")
 LINK = re.compile(r"\]\(([^()\s]+)\)")

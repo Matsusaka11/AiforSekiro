@@ -11,7 +11,8 @@ class SourceTests(unittest.TestCase):
         with TemporaryDirectory() as root_name:
             root = Path(root_name).resolve()
             for name in ("outputs/teacher-live/frames.csv", "db.sqlite3", "movie.mp4", "run.jsonl",
-                         "clips/one.DCX", "docs/media/windows-core.png", "backup.bundle", ".env.local"):
+                         "clips/one.DCX", "docs/media/windows-core.png", "backup.bundle", ".env.local",
+                         "sources/local.txt", "archive.index"):
                 with self.subTest(name=name):
                     p = root / name
                     p.parent.mkdir(parents=True, exist_ok=True)

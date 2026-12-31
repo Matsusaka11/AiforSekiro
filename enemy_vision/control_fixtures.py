@@ -6,10 +6,9 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-import cv2
 import numpy as np
 
-from . import exploration, reflection_guard
+from . import reflection_guard
 
 
 def _fake_guard(path):
@@ -40,18 +39,3 @@ class OfflineControlCase(TestCase):
             cls.enterClassContext(patch.object(reflection_guard, "EXPORT", fixture))
             cls.enterClassContext(patch.object(reflection_guard, "WEIGHT_SHA256",
                                                sha256(fixture.read_bytes()).hexdigest()))
-        if not any((exploration.REFERENCE / name).exists()
-                   for name in ("00001205.jpg", "00002034.jpg")):
-            rng = np.random.default_rng(19)
-            for frame in (1205, 2034):
-                image = rng.integers(0, 256, (540, 960, 3), dtype=np.uint8)
-                ok, data = cv2.imencode(".jpg", image)
-                if not ok:
-                    raise RuntimeError("Could not encode test fixture")
-                (folder / f"{frame:08d}.jpg").write_bytes(data.tobytes())
-            init = exploration.Warning.__init__
-
-            def load_fixture(detector, path=folder, *, closeup=False):
-                init(detector, path, closeup=closeup)
-
-            cls.enterClassContext(patch.object(exploration.Warning, "__init__", load_fixture))

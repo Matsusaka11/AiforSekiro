@@ -26,7 +26,7 @@ jobs:
         run: |
           python -B -S -m examples.replay
           python -B -S -m examples.guard_chart --check
-          python -B -S -m unittest -v examples.test_replay tools.test_source portable.test_release
+          python -B -S -m unittest -v examples.test_replay tools.test_source portable.test_release portable.test_prepare
 
   windows:
     name: Windows x64 offline tests on Python 3.14

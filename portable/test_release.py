@@ -28,6 +28,8 @@ class ReleaseTests(unittest.TestCase):
         for name in ("../outside", "app/baseline/warning.bin", "app/training_mod/loop/a",
                      "app/model.DCX", "app/training_mod/package-monk-front/parts/a",
                      "game.mp4", "app/recordings.db", "app/teacher-live/session.json",
+                     "app/oo2core_6_win64.dll", "app/SoulsFormats.dll", "app/Data2.index",
+                     "app/PracticeBuild.exe", "app/practice/leftover.txt", "app/solid.dds",
                      "app/sekiro.exe", "app/baseline/x.sqlite3", "app/hidden:stream"):
             with self.subTest(name=name), ZipFile(self.core, "w") as z:
                 z.writestr("AiforSekiro/" + name, b"dummy")

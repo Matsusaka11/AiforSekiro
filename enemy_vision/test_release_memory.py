@@ -21,6 +21,59 @@ from .test_recording import shot
 from .test_specialist_guard import package
 
 
+class SourceSpecialists(unittest.TestCase):
+    def setUp(self):
+        self.outputs = Path(self.enterContext(TemporaryDirectory())).resolve() / "outputs"
+        self.enterContext(patch.object(encounters, "ROOT", self.outputs))
+        self.enterContext(patch.object(release, "BASE", None))
+        self.metrics = dict(references=20, matched=12, unmatched_per_min=4.)
+        self.sealed = package(metrics=self.metrics, cutoff=.69)
+        self.enterContext(patch.object(release, "EMMA_SHA", sha256(self.sealed).hexdigest()))
+        self.args = ("emma", "front", None)
+
+    def current(self):
+        return specialist_control.select(*self.args)
+
+    def exercise(self, base):
+        base.parent.mkdir(parents=True)
+        base.write_bytes(self.sealed)
+        target = specialist_guard.location(*self.args)
+        self.assertNotEqual(base, target)
+        self.assertIn("已校准", specialist_guard.readiness(*self.args))
+        self.assertEqual(self.current()["model"], release.EMMA_SHA)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(package(calibrated=False))
+        self.assertEqual(self.current()["model"], release.EMMA_SHA)
+        self.assertIn("只评分", specialist_guard.readiness(*self.args))
+        self.assertEqual(specialist_guard.location(*self.args), target)
+        target.write_bytes(package(metrics=self.metrics, cutoff=.74))
+        self.assertEqual(self.current()["cutoff"], .74)
+        self.assertEqual(base.read_bytes(), self.sealed)
+        for args in [("emma","front",1.), ("emma","unknown",None), ("monk","front",None)]:
+            self.assertIsNone(specialist_control.choose(*args, "specialist")[0])
+
+    def test_source_copy_is_never_a_training_destination(self):
+        base = self.outputs / release.SOURCE_EMMA
+        self.exercise(base)
+        with self.assertRaises(ValueError):
+            encounters.check_destination("emma", base)
+        specialist_guard.location(*self.args).write_bytes(package(calibrated=False))
+        base.write_bytes(b"bad")
+        with self.assertRaisesRegex(ValueError, "损坏"):
+            self.current()
+
+    def test_upgrading_v1_does_not_replace_original_or_misidentify_a_personal_model(self):
+        old = self.outputs.parent / release.EMMA_ARCHIVE
+        self.exercise(old)
+        self.assertEqual(old.read_bytes(), self.sealed)
+        # If only the user's old personal model exists, it stays at the old path.
+        specialist_guard.location(*self.args).unlink()
+        old.write_bytes(package(metrics=self.metrics, cutoff=.73))
+        self.assertEqual(specialist_guard.location(*self.args), old)
+        self.assertEqual(self.current()["cutoff"], .73)
+        self.assertIsNone(release.expert(*self.args))
+
+
 class Layers(unittest.TestCase):
     def setUp(self):
         self.scratch = Path(self.enterContext(TemporaryDirectory())).resolve()

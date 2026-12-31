@@ -1,21 +1,21 @@
 # 第一次使用 AiforSekiro
 
-[项目首页](../README.md) · [v1.0.0 文件清单](releases/v1.0.0.md) · [English guide](../portable/README.en.md) · [Windows 操作步骤](windows-portable.md) · [源码安装](setup.md) · [模型架构](battle-prediction/README.md)
+[项目首页](../README.md) · [候选版文件清单](releases/v1.1.0-rc.3.md) · [v1.0.0](releases/v1.0.0.md) · [English guide](../portable/README.en.md) · [Windows 操作步骤](windows-portable.md) · [源码安装](setup.md) · [模型架构](battle-prediction/README.md)
 
 ## 解压后从哪里开始？
 
-先看解压目录里的文件。GitHub 的 **Code → Download ZIP** 提供源码。Windows 程序和模型数据需要单独打包，仓库里没有预装的可执行文件。
+使用正版 Steam PC 1.06 的玩家请[下载 Windows Core](https://github.com/Matsusaka11/AiforSekiro/releases/download/v1.1.0-rc.3/AiforSekiro-R3-Win64-Core.zip)，完整解压后双击 `AiforSekiro.exe`。包内已包含模型和经验。GitHub 的 **Code → Download ZIP** 提供源码。
 
 | 看到的内容 | 手里的版本 | 可以先做什么 |
 | --- | --- | --- |
 | `README.md`、`examples`、`enemy_vision` | 源码 | 在仓库根目录打开 PowerShell，按[样例说明](../examples/README.md)读取永真实战日志。只需 Python 3.11 或以上版本。 |
-| `AiforSekiro.exe`，窗口右上角显示“核心包” | Windows Core | 点 **离线回放**，用包内权重复算两套防御分数。实机按钮在这个版本中停用。 |
+| `AiforSekiro.exe`，窗口右上角显示“核心包” | Windows Core | 点 **启动练习** 进入游戏，或点 **离线回放** 核对两套模型的分数。[查看首次准备步骤](windows-portable.md#本机生成需要什么)。v1.0.0 Core 仅供离线复算。 |
 | `AiforSekiro.exe`，窗口右上角显示“本地整包” | Windows Local | 先做离线回放。获得相应许可后，按[实机步骤](windows-portable.md#第一次运行)检查游戏、涂装和键位。 |
 | 只有 `AiforSekiro-R3-experience.zip` | 独立历史经验 | 它是[构建便携版](../portable/README.md)的材料。两种程序包都已内置，无需解压到个人目录。 |
 
-下图展示 Core 的初始界面。**离线回放** 在第三栏右侧。程序会在下方显示核对结果，整个过程无需启动游戏。
+下图展示 Core 在空白个人目录中找到 Steam 游戏后的界面。直接点 **启动练习**。需要先验证模型时，点第三栏的 **离线回放**。
 
-![Windows 核心版启动器。第一栏显示当前为离线核心包，第二栏的实机功能停用，第三栏有离线回放和打开个人目录两个按钮。](media/windows-core.png)
+![Windows 核心包已自动识别游戏，启动练习按钮可用。导入旧包是可选操作。](media/windows-core.png)
 
 ## 回放成功后能确认什么？
 
@@ -59,8 +59,9 @@
 | 现象 | 下一步 |
 | --- | --- |
 | 找不到内置 Python | 重新完整解压程序包，确认 `app` 和 `AiforSekiro.exe` 在同一级目录。 |
-| Local 找不到游戏 | 点 **选择游戏**，指定自己安装的 Steam PC 1.06 版 `sekiro.exe`，再点 **环境检查**。 |
-| 狼仍然可见，或者敌人武器没有标紫 | 先停止控制，退出原版游戏，从本地整包点 **启动练习**。破戒僧的薙刀只标握柄箍到刀尖的一侧。 |
+| 找不到游戏 | 点 **选择游戏**，指定自己安装的 Steam PC 1.06 版 `sekiro.exe`，再点 **环境检查**。 |
+| 游戏已安装，无法开始练习 | 在 **选择游戏** 中指定 `sekiro.exe`，核对 Steam PC 1.06 安装完整性。若程序仍要求准备素材，请检查是否解压了旧版本。[首次准备说明](windows-portable.md#本机生成需要什么) |
+| 狼仍然可见，或者敌人武器没有标紫 | 先停止控制，退出原版游戏，从已通过检查的启动器点 **启动练习**。破戒僧的薙刀只标握柄箍到刀尖的一侧。 |
 | 窗口一直显示等待 | 确认已经进入再战，游戏在前台，使用 16∶9 窗口且战斗界面可见。锁定对手后检查运行记录中的识别结果。 |
 | 找不到中文显示字体 | 程序会关闭战斗悬浮窗。可以在 Windows 安装简体中文字体后重开程序。 |
 | 文件校验失败 | 核对压缩包的 SHA-256，再解压到新目录。保留原有个人数据，记录报错中提到的文件名。 |

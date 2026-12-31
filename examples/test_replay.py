@@ -9,6 +9,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from . import guard_chart, install_weights, replay
+from enemy_vision import release_memory as release
 
 
 class ReplayTests(unittest.TestCase):
@@ -88,7 +89,7 @@ class ReplayTests(unittest.TestCase):
         files = {replay.SHARED: b"one", replay.EMMA: b"two"}
         with TemporaryDirectory() as tmp, patch.object(install_weights, "read_weights", return_value=files):
             root = Path(tmp)
-            existing = root / replay.EMMA
+            existing = root / "outputs" / release.SOURCE_EMMA
             existing.parent.mkdir(parents=True)
             existing.write_bytes(b"other")
             with self.assertRaises(FileExistsError):
@@ -97,5 +98,25 @@ class ReplayTests(unittest.TestCase):
             self.assertEqual(existing.read_bytes(), b"other")
             clean = root / "clean"
             self.assertEqual(install_weights.install("dummy", clean), 2)
+            self.assertEqual((clean / replay.SHARED).read_bytes(), b"one")
+            self.assertEqual((clean / "outputs" / release.SOURCE_EMMA).read_bytes(), b"two")
+            self.assertFalse((clean / replay.EMMA).exists())
+            self.assertEqual(install_weights.install("dummy", clean), 0)
+
+    def test_reinstall_leaves_personal_model_and_portable_layout_intact(self):
+        files = {replay.SHARED: b"one", replay.EMMA: b"two"}
+        with TemporaryDirectory() as tmp, patch.object(install_weights, "read_weights", return_value=files):
+            root = Path(tmp)
+            personal = root / replay.EMMA
+            personal.parent.mkdir(parents=True)
+            personal.write_bytes(b"private")
+            shared = root / replay.SHARED
+            shared.parent.mkdir(parents=True)
+            shared.write_bytes(b"one")
+            self.assertEqual(install_weights.install("dummy", root), 1)
+            self.assertEqual(personal.read_bytes(), b"private")
+            self.assertEqual((root / "outputs" / release.SOURCE_EMMA).read_bytes(), b"two")
+            base = root / "app/baseline"
+            self.assertEqual(install_weights.install("dummy", base, portable=True), 2)
             for name, data in files.items():
-                self.assertEqual((clean / name).read_bytes(), data)
+                self.assertEqual((base / name).read_bytes(), data)

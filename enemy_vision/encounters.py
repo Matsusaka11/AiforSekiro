@@ -76,7 +76,9 @@ def check_destination(boss, *paths, outputs=None):
             continue
         original = Path(path).absolute()
         dest = original.resolve()
-        if release_memory.BASE is not None and dest.is_relative_to(release_memory.BASE.resolve()):
+        sealed = base.parent / release_memory.SOURCE_BASE
+        if (original.is_relative_to(sealed) or dest.is_relative_to(sealed.resolve())
+                or release_memory.BASE is not None and dest.is_relative_to(release_memory.BASE.resolve())):
             raise ValueError("封版经验只读，不允许写入。")
         legacy = base.parent/"teacher-memory"
         if original.is_relative_to(legacy) or dest.is_relative_to(legacy.resolve()):

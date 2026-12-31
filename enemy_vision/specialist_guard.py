@@ -43,10 +43,17 @@ def scope(boss, marker, speed):
 
 
 def location(boss, marker, speed):
+    """Personal file only. Leave the old source install intact across upgrades."""
+    from . import release_memory as release
     scope(boss, marker, speed)
     rate = "unspecified" if speed is None else float(speed).hex()
     path = encounters.bank(boss)/f"{VERSION}-{marker}-{rate}.npz"
     encounters.check_destination(boss,path)
+    if release.BASE is None and (boss, marker, speed) == release.EMMA_SCOPE:
+        personal = path.with_name("personal-" + path.name)
+        if personal.exists() or personal.is_symlink() or release.legacy_expert(encounters.ROOT) is not None:
+            encounters.check_destination(boss,personal)
+            return personal
     return path
 
 
@@ -136,12 +143,19 @@ def permitted(frame, guard):
             and 0<=guard["decision_ns"]-frame["source_ns"]<=FRAME_LIMIT)
 
 
+def _observer_model(boss, marker, speed):
+    """Score a personal candidate as soon as one exists, even before it can drive."""
+    from .release_memory import expert
+    path = location(boss, marker, speed)
+    return path.read_bytes() if path.is_file() else expert(boss, marker, speed)
+
+
 def readiness(boss, marker, speed):
     try:
-        path = location(boss, marker, speed)
-        if not path.is_file():
+        raw = _observer_model(boss, marker, speed)
+        if raw is None:
             return "仅共享防御"
-        model = Network.load(path.read_bytes(), boss, marker, speed)
+        model = Network.load(raw, boss, marker, speed)
         return "专属旁路只评分" if model.info["cutoff"] is None else "专属旁路已校准"
     except LOAD_ERRORS:
         return "专属包未通过校验，仅共享防御"
@@ -153,10 +167,9 @@ def open_shadow(output, spec, speed, uid):
         return None
     boss, marker = spec["boss"], spec["marker"]
     try:
-        path = location(boss,marker,speed)
-        if not path.is_file():
+        raw = _observer_model(boss,marker,speed)
+        if raw is None:
             return None
-        raw = path.read_bytes()
         model = Network.load(raw,boss,marker,speed,uid)
         with (Path(output)/"teacher"/OPENING).open("xb") as f:
             f.write(raw)

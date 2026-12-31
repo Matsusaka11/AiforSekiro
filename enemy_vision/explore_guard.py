@@ -45,6 +45,8 @@ class ExploreGuard(WeaponGuard):
         self.rise = knockdown.Rise()
         self.closeup = bool(wall_plan and (wall_plan.get("local") or wall_plan.get("collect_local")))
         self.warning = (Warning(closeup=self.closeup) if warning is None else warning)
+        digest = getattr(self.warning, "model_digest", None)
+        self.warning_model = digest if isinstance(digest, str) else None
         from .exploration_learning import RoundTeacher, probabilities
         self.teacher = None
         if options.get("replay"):
@@ -310,6 +312,8 @@ class ExploreGuard(WeaponGuard):
             if not self.counters:
                 record["keymap"] = KEYMAP
                 record["policy_version"] = self.policy_version
+                if self.warning_model:
+                    record["warning_model"] = self.warning_model
                 record["rise_version"] = knockdown.VERSION
                 if self.explorer.approach:
                     record["approach_version"] = approach_policy.VERSION
@@ -368,6 +372,8 @@ class ExploreGuard(WeaponGuard):
                                     auto_escape=self.explorer.auto_escape,
                                     seed=self.explorer.seed, counts=dict(self.counters),
                                     held_at_end=list(self.keys))
+        if self.warning_model:
+            stats["exploration"]["warning_model"] = self.warning_model
         if self.explorer.guide:
             stats["exploration"]["wall_plan"] = self.explorer.guide.plan
         if self.explorer.approach:

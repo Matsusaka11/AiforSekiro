@@ -8,6 +8,7 @@ from zipfile import BadZipFile, ZipFile
 from examples.replay import DATA_LICENSE, license_bytes, read_weights
 from .archives import experience_files, write_history, write_weights
 from .build import program_paths
+from . import game_practice
 from .versions import HISTORY_ARCHIVE, ME3, VERSION, WEIGHT_ARCHIVE, WEIGHTS, digest, verify
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,10 +35,13 @@ def public_names(archive):
         p = PurePosixPath(name)
         if (not name.startswith("AiforSekiro/") or str(p) != name or ".." in p.parts
                 or "\\" in name or ":" in name or item.external_attr >> 28 == 10
-                or p.suffix.lower() in (".dcx", ".emevd", ".bhd", ".bdt", ".mp4", ".mkv",
+                or p.suffix.lower() in (".dcx", ".emevd", ".bhd", ".bdt", ".index", ".dds", ".tpf",
+                                        ".flver", ".mp4", ".mkv",
                                         ".log", ".jsonl", ".sqlite", ".sqlite3", ".db", ".webp")
-                or p.name.casefold() in ("sekiro.exe", "warning.bin")
-                or any(i.casefold() in {"teacher-live", "package-monk-front", "loop"} for i in p.parts)):
+                or p.name.casefold() in ("sekiro.exe", "warning.bin", "oo2core_6_win64.dll",
+                                         "soulsformats.dll", "practicebuild.exe", "yabber.1.3.1.zip")
+                or any(i.casefold() in {"teacher-live", "package-monk-front", "loop", "practice"}
+                       for i in p.parts)):
             raise ValueError(f"Unexpected member in Core archive: {name}")
     return set(names)
 
@@ -68,6 +72,8 @@ def verify_core(core, weights, history):
         for n in ME3:
             if sha256(archive.read(APP + "me3/" + n)).hexdigest() != ME3[n]:
                 raise ValueError("Wrong bundled ME3 component")
+        if sha256(archive.read(APP + game_practice.MODULE)).hexdigest() != game_practice.SHA:
+            raise ValueError("Unreviewed native practice module")
         top = {"AiforSekiro/AiforSekiro.exe", "AiforSekiro/Start.cmd", "AiforSekiro/使用说明.txt"}
         for name in top:
             if not archive.getinfo(name).file_size:
@@ -91,6 +97,7 @@ def verify_core(core, weights, history):
         runtime = {n for n in names if n.startswith(APP + "runtime/")}
         allowed = top | runtime | checked | {APP + "PORTABLE-R3"} | {APP + n for n in sources}
         allowed.update(APP + "me3/" + n for n in ME3)
+        allowed.add(APP + game_practice.MODULE)
         if names != allowed:
             raise ValueError("Unexpected files in the public Core package")
         if runtime_digest(archive, runtime) != RUNTIME:
@@ -128,7 +135,7 @@ def check_release(folder):
 
 def prepare(destination, core, weights, history):
     if core.name != CORE:
-        raise ValueError("Choose the offline Core ZIP, never the Local package")
+        raise ValueError("Choose the public Core ZIP, never the Local package")
     with ZipFile(core) as archive:
         check_edition(archive)
         public_names(archive)

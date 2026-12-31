@@ -297,6 +297,8 @@ def reconstruct(frames, states, actions, journal, cfg, *, images, costs=None, gu
         raise ValueError("首帧与教师记录的受击归因方式不一致或版本未知。")
     if first.get("scoring") != SCORING_VERSION or saved.get("scoring") != SCORING_VERSION:
         raise ValueError("首帧与教师记录的计分方式不一致或版本未知。")
+    if first.get("warning_model") != controller.get("warning_model"):
+        raise ValueError("首帧与复盘记录的危字识别模型不一致。")
     for field, version in (("pressure_version", PRESSURE_VERSION), ("peril_version", PERIL_VERSION),
                            ("rise_version", knockdown.VERSION), ("approach_version", approach_policy.VERSION)):
         if controller.get(field) != version or first.get(field) != version:
@@ -332,7 +334,7 @@ def reconstruct(frames, states, actions, journal, cfg, *, images, costs=None, gu
     clip = PerilClip()
     wall_plan = cfg["exploration"].get("wall_plan") or {}
     closeup = bool(wall_plan.get("local") or wall_plan.get("collect_local"))
-    warning = Warning(closeup=closeup)
+    warning = Warning(closeup=closeup, expected=controller.get("warning_model"))
     prior = None
     if controller.get("opening") != tc.weights:
         raise ValueError("开场探索概率与战前经验不符。")

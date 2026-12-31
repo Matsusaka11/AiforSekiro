@@ -207,6 +207,7 @@ class InstallationTests(unittest.TestCase):
         commands = [(2003, 11, struct.pack("<4i", 1, character, 0, name))
                     for name, character in ((907100, 1110800), (907110, 1110801))]
         with (patch.object(game.sys, "platform", "win32"),
+              patch("portable.prepare.active_cache", return_value=None),
               patch.object(game.loop, "GAME", directory),
               patch.object(game.loop, "GAME_SHA", hashlib.sha256(b"checked").hexdigest()),
               patch.object(game.loop, "OUTPUT", event_file),

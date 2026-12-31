@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from . import assemble as build
+from . import play
 
 
 class MonkMarkers(unittest.TestCase):
@@ -38,18 +39,16 @@ class MonkMarkers(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt", "Windows command files")
     def test_launcher_passes_one_matching_visual_package(self):
-        # Run a temporary copy with the ME3 invocation replaced by echo.
-        # Stub out both validators, so no Steam, game files or local launcher are needed.
+        # The shell may pass only one known mode. Never run Python in this test.
         with TemporaryDirectory(prefix="monk launch ") as folder:
             root = Path(folder)
             source = (build.HERE / "Play-Loop.cmd").read_bytes()
-            self.assertEqual(source.count(b'"%ME3%" launch'), 1)
-            source = source.replace(b'"%ME3%" launch', b'echo LAUNCH')
-            (root / "Play-Loop.cmd").write_bytes(source.replace(b"python -B", b"echo VERIFY -B"))
-            (root / "me3.exe").write_bytes(b"")
+            self.assertEqual(source.count(b'python -B -m training_mod.play'), 1)
+            (root / "Play-Loop.cmd").write_bytes(source.replace(b"python -B", b"echo MODE"))
 
             for flags, status in (([], 0), (["--front-only"], 0), (["--front-only", "--check"], 0),
-                                  (["--check"], 0), (["--blade-only"], 2), (["--loop-only"], 2),
+                                  (["--check"], 0), (["--dry-run"], 0), (["--check", "--dry-run"], 2),
+                                  (["--blade-only"], 2), (["--loop-only"], 2),
                                   (["--front-only", "--front-only"], 2), (["--check", "--check"], 2)):
                 with self.subTest(flags=flags):
                     p = subprocess.run([str(root / "Play-Loop.cmd"), *flags], cwd=root.parent, timeout=10,
@@ -57,12 +56,30 @@ class MonkMarkers(unittest.TestCase):
                                        capture_output=True, stdin=subprocess.DEVNULL)
                     stdout = p.stdout.decode("mbcs", errors="replace")
                     self.assertEqual(p.returncode, status, p.stdout + p.stderr)
-                    if status or "--check" in flags:
-                        self.assertNotIn("LAUNCH", stdout)
+                    if status:
+                        self.assertNotIn("training_mod.play", stdout)
                         continue
-                    expected = [root / "package-monk-front", root / "loop"]
-                    launch = "LAUNCH -g sekiro" + "".join(f' --package "{v}"' for v in expected)
-                    self.assertIn(launch.casefold(), [line.strip().casefold() for line in stdout.splitlines()])
-                    self.assertIn("assemble.py", stdout)
-                    self.assertIn("--front-only", stdout)
-                    self.assertIn("reflection_loop.py", stdout)
+                    mode = next((flag for flag in flags if flag != "--front-only"), "--launch")
+                    self.assertEqual(stdout.strip(), f"MODE -m training_mod.play {mode}")
+
+    def test_source_and_core_use_the_same_offline_arguments(self):
+        with TemporaryDirectory(prefix="R3 source ") as folder:
+            root = Path(folder).resolve()
+            loader = root / "me3.exe"
+            loader.touch()
+            packages = root / "outputs/practice/test"
+            with patch.dict(os.environ, ME3=str(loader)), patch.object(play.player, "find_game", return_value=root), \
+                    patch.object(play, "check", return_value=packages) as check, \
+                    patch.object(play.subprocess, "call", return_value=0) as start, redirect_stdout(StringIO()):
+                self.assertEqual(play.main(["--check"]), 0)
+                self.assertEqual(play.main(["--dry-run"]), 0)
+                start.assert_not_called()
+                self.assertEqual(play.main(["--launch"]), 0)
+                self.assertEqual(check.call_count, 3)
+                start.assert_called_once_with([str(loader), "--crash-reporting=false", "launch", "-g",
+                    "sekiro", "--online=false", "--exe", str(root / "sekiro.exe"),
+                    "--package", str(packages / "package-monk-front"), "--package", str(packages / "loop")])
+                check.side_effect = ValueError("invalid setup")
+                with self.assertRaisesRegex(ValueError, "invalid setup"):
+                    play.main(["--launch"])
+                self.assertEqual(start.call_count, 1)

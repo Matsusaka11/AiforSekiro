@@ -13,6 +13,16 @@ public static class HideWolf
 
     public static void Build(string originals, string package)
     {
+        Build(originals, package, false);
+    }
+
+    internal static void Build(string originals, string package, bool includeShura)
+    {
+        Build(originals, package, includeShura, null);
+    }
+
+    internal static void Build(string originals, string package, bool includeShura, string[] selected)
+    {
         string source = Path.Combine(originals, "parts");
         string output = Path.Combine(Path.GetFullPath(package), "parts");
         for (var dir = Directory.GetParent(output); dir != null; dir = dir.Parent)
@@ -21,7 +31,16 @@ public static class HideWolf
         if (Directory.Exists(output))
             throw new IOException("Refusing to reuse " + output);
 
-        var names = from part in Parts from suffix in new[] { "", "_l" } select part + suffix;
+        var outfits = includeShura
+            ? Parts.Concat(new[] { "bd_m_9110", "am_m_9110", "lg_m_9110", "hd_m_9110", "fc_m_0240" })
+            : Parts;
+        var names = from part in outfits from suffix in new[] { "", "_l" } select part + suffix;
+        if (selected != null)
+        {
+            if (selected.Length == 0 || selected.Except(names).Any() || selected.Distinct().Count() != selected.Length)
+                throw new InvalidDataException("Unexpected Wolf parts.");
+            names = selected;
+        }
         foreach (string name in names)
         {
             string path = Path.Combine(source, name + ".partsbnd.dcx");

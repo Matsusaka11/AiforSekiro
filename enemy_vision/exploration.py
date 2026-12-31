@@ -15,9 +15,9 @@ from .lock_recovery import LockRecovery
 from . import approach_policy, battle_coach, motion_policy
 from .peril_memory import DELAYS, decide
 from .position_pairs import past_sample
+from .warning_features import _red, _strokes, candidate
 
 
-REFERENCE = Path(__file__).resolve().parents[1]/"outputs/teacher-live/run-8441-17528/student"
 VERSION = "exploration-9"
 ESCAPE_COOLDOWN_MS = 650
 HOLD_MS = {"attack": 48, "thrust": 380, "approach": approach_policy.HOLD_MS, "circle": 130, "escape": 65,
@@ -26,27 +26,39 @@ NEVER = -10**18
 UNCERTAIN_RED = -2.
 
 
-def _red(roi):
-    b, g, r = cv2.split(roi)
-    return cv2.subtract(cv2.subtract(r, cv2.max(b, g)), cv2.absdiff(g, b)), r
-
-
-def _strokes(patch):
-    return cv2.subtract(patch, cv2.GaussianBlur(patch, (7, 7), 1.7), dtype=cv2.CV_32F)
-
-
 class Warning:
-    """Port of the earlier screen study. Reference crops are from a separate recording."""
-    def __init__(self, folder=REFERENCE, *, closeup=False):
+    """Use the shipped detector by default. Private JPGs are explicit evaluation inputs only."""
+    def __init__(self, folder=None, *, closeup=False, numeric=False, expected=None):
         self.closeup = closeup
         self.source = None
         self.patterns = []
+        self.signal = None
+        self.model_digest = None
         from . import release_memory as release
-        if folder == REFERENCE and release.BASE is not None:
-            raw = release.checked(release.BASE / "warning.bin", release.GLYPH_SHA)
-            for patch in np.frombuffer(raw, np.uint8).reshape(2, 28, 28):
-                self.patterns.append((patch, _strokes(patch)))
+        from .warning_features import MODEL_SHA, NumericSignal
+        if expected is not None:
+            if folder is not None or numeric or expected not in (MODEL_SHA, release.GLYPH_SHA):
+                raise ValueError("本场危字识别模型与当前可核验的版本不符。")
+            numeric = expected == MODEL_SHA
+        if folder is None:
+            if not numeric:
+                from portable.prepare import active_cache
+                root = release.BASE if release.edition() == "Local" else active_cache()
+                path = root / "warning.bin" if root else None
+                if path is not None and (path.exists() or path.is_symlink()):
+                    raw = release.checked(path, release.GLYPH_SHA)
+                    self.model_digest = release.GLYPH_SHA
+                    for patch in np.frombuffer(raw, np.uint8).reshape(2, 28, 28):
+                        self.patterns.append((patch, _strokes(patch)))
+                    return
+                if expected is not None:
+                    raise ValueError("本场使用旧版危字参考，复盘需要对应的已校验 Local 参考。")
+            self.signal = NumericSignal()
+            self.model_digest = MODEL_SHA
             return
+        if numeric:
+            raise ValueError("数值模型与对照截图不能同时指定。")
+        folder = Path(folder)
         for frame, x, y in ((1205, 453, 265), (2034, 478, 305)):
             path = folder/f"{frame:08d}.jpg"
             image = cv2.imdecode(np.frombuffer(path.read_bytes(), np.uint8), cv2.IMREAD_COLOR)
@@ -100,6 +112,10 @@ class Warning:
         for side in (52,46):
             red,r = _red(cv2.resize(roi,(side,side),interpolation=cv2.INTER_AREA))
             pixels = cv2.addWeighted(red,.35,r,.65,0)
+            if self.signal is not None:
+                if self.signal.score(pixels, red, overlap=True):
+                    return True
+                continue
             strokes = _strokes(pixels)
             for patch,outline in self.patterns:
                 color = cv2.matchTemplate(pixels,patch,cv2.TM_CCOEFF_NORMED)
@@ -108,6 +124,23 @@ class Warning:
                     return True
         return False
 
+    def _score(self, image):
+        pair = candidate(image)
+        if pair is None:
+            return 0.
+        if self.signal is not None:
+            return self.signal.score(*pair)
+        glyph = pair[0]
+
+        def match(pixels, index):
+            return max(cv2.minMaxLoc(cv2.matchTemplate(
+                pixels, ref[index], cv2.TM_CCOEFF_NORMED))[1] for ref in self.patterns)
+
+        score = match(glyph, 0)
+        if score >= .68 and match(_strokes(glyph), 1) < .23:
+            return 0.
+        return score
+
     def __call__(self, image, lock):
         self.source = None
         if image.shape != (540, 960, 3):
@@ -115,22 +148,7 @@ class Warning:
         if self.closeup and self._large_glyph(image):
             self.source = "large_peril"
             return 1.
-        red, r = _red(cv2.resize(image[82:398, 296:664], (184, 158)))
-        mask = cv2.threshold(red, 68, 255, cv2.THRESH_BINARY)[1]
-        score = 0.
-        if cv2.countNonZero(mask) >= 55:
-            _, peak, _, (x, y) = cv2.minMaxLoc(cv2.boxFilter(mask, -1, (25, 25)))
-            if peak >= 16:
-                region = np.s_[max(0, y-32):y+32, max(0, x-32):x+32]
-                glyph = cv2.addWeighted(red[region], .35, r[region], .65, 0)
-
-                def match(pixels, index):
-                    return max(cv2.minMaxLoc(cv2.matchTemplate(
-                        pixels, pair[index], cv2.TM_CCOEFF_NORMED))[1] for pair in self.patterns)
-
-                score = match(glyph, 0)
-                if score >= .68 and match(_strokes(glyph), 1) < .23:
-                    score = 0.
+        score = self._score(image)
         if self.closeup and score < .72 and lock:
             u, v = map(round, lock)
             if self._obscured(image,u,v):

@@ -40,21 +40,23 @@ python -B -m portable.export --project "..\AiforSekiro" --destination ".\.build\
 
 ### 核心版
 
+打包前将核对过的 `R3Practice.dll` 放在 `.build/native`，或给构建命令增加 `--native` 指定路径。已有同版 Core 时，可运行 `python -B -m portable.import_core .\AiforSekiro-R3-Win64-Core.zip` 导入运行组件。独立编译方法与验收范围见[练习组件](native/README.md)。
+
 ```powershell
 python -B -m portable.build --cache ".\.build\windows-cache" --history ".\.build\input\AiforSekiro-R3-experience.zip" --weights ".\.build\input\AiforSekiro-R3-weights.zip" --me3 ".\.build\input\me3" --destination ".\outputs\github-release\R3-Core"
 ```
 
-核心版支持离线复算。模型、样例、经验和第三方组件分别保留各自许可范围。打包成功不能代替发布前的许可核对。
+新版核心包支持离线复算和[首次本机准备](../docs/windows-portable.md#本机生成需要什么)。模型、样例、经验和第三方组件分别保留各自许可范围。打包成功不能代替发布前的许可核对。
 
 ### 本地整包
 
-此例另从相邻的本机封版项目读取已生成的 `training_mod\package-monk-front`、`training_mod\loop` 和两张危字参考图。参考图只用于计算两块 28×28 数值模板，不复制整张图片。构建完成后程序会核对视觉包的 90 个路径和文件散列，并按 19 张地图的原始散列及练习事件逐一核验。不会读取游戏安装目录中的原始数据归档。
+构建本机整包时，另从指定目录读取已生成的 `training_mod\package-monk-front` 和 `training_mod\loop`。如有已核验的 `baseline\warning.bin`，可以沿用该本机参考。否则使用内置的数值模型。构建过程无需原始截图。
 
 ```powershell
 python -B -m portable.build --cache ".\.build\windows-cache" --history ".\.build\input\AiforSekiro-R3-experience.zip" --weights ".\.build\input\AiforSekiro-R3-weights.zip" --me3 ".\.build\input\me3" --local-assets "..\AiforSekiro" --destination ".\outputs\local-only\R3-Windows"
 ```
 
-**请将本地整包留在本机。** 仓库收录构建程序和两份实验记录。构建缓存、个人录像、训练权重、程序包、游戏资源和数据库都留在 Git 之外。
+**请将本地整包留在本机。** 仓库收录构建程序和两份实验记录。构建缓存、个人录像、防御网络权重、程序包、游戏资源和数据库都留在 Git 之外。
 
 ## 验证
 
@@ -78,6 +80,24 @@ python -B -m portable.build --cache ".\.build\windows-cache" --history ".\.build
 $env:AIFORSEKIRO_TEST_BASE = (Resolve-Path -LiteralPath ".\outputs\local-only\R3-Windows\AiforSekiro\app\baseline").Path; python -B -m unittest -v enemy_vision.test_release_memory portable.test_player
 ```
 
+## 在本机验证首次准备
+
+测试时使用空的个人目录。以下命令从源码根目录执行。第一条会提示输入已解压的旧版 Local 启动器所在目录，确认本机导入不依赖开发工具，完成后逐一执行环境检查和启动参数预览。第二条只使用已有缓存。两条命令均不启动游戏。
+
+```powershell
+$env:AIFORSEKIRO_DATA = Join-Path $env:TEMP ("R3-verify-" + [guid]::NewGuid().ToString("N")); $program = ".\outputs\github-release\R3-Core\AiforSekiro\Start.cmd"; & $program --prepare --source (Read-Host "请输入旧 Local 启动器所在目录"); if ($LASTEXITCODE -eq 0) { & $program --check; if ($LASTEXITCODE -eq 0) { & $program --dry-run } }
+```
+
+```powershell
+& ".\outputs\github-release\R3-Core\AiforSekiro\Start.cmd" --prepare
+```
+
+在同一个 PowerShell 窗口验证缓存复用，完成后关闭该窗口。测试目录约占 305 MiB。不要将其放进发布目录。完整集成测试可设置 `AIFORSEKIRO_TEST_BASE` 为旧 Local 的 `app\baseline`，设置 `SEKIRO_GAME_DIR` 为自己的游戏目录，再运行 `python -B -m unittest -v portable.test_prepare`。
+
+- [prepare.py](prepare.py) 负责发现、互斥、临时生成、校验、安装与失败保留。[practice_recipe.py](practice_recipe.py) 逐个核对独立原件、旧标色文件和已完成的 Local 文件。[practice_zip.py](practice_zip.py) 只从本机 ZIP 读取清单内的素材。用 `python -B -m training_mod.prepare --list` 可查看相对路径。游戏目录只读。自动查找不到源文件时返回 15，缺少经校验的生成工具时返回 14。只有 `--prepare --fetch-tool` 允许联网请求该工具。
+- [practice_tools.py](practice_tools.py) 校验工具、系统压缩库与 C# 生成代码，使用 Windows .NET Framework 编译器。修改生成程序后，先在隔离目录核验实际输出，再更新对应摘要。[recipe.sha256](recipe.sha256) 记录已知的输入和成品摘要，修罗十件外观另有最终输出检查。没有通过整套检查时，ME3 不加载任何新资源。
+- [fit_peril_signal.py](../tools/fit_peril_signal.py) 使用开发者自己的独立参考录像和训练场次生成待审阅的数值模型。以 `python -B -m tools.fit_peril_signal --help` 查看参数。用未参加训练的完整原始场次运行 `python -B -m tools.check_peril_signal --help` 所示的对照流程。素材、训练缓存和逐帧日志不公开。指标见[候选版验证记录](../docs/releases/v1.1.0-rc.3.md#验证范围)。
+
 ## 两层经验如何进入数据流
 
 `PORTABLE-R3` 标记只出现在便携包的 `app` 目录。普通源码工作副本继续使用项目内的 `outputs`，不会隐式接管玩家目录。便携版通过 [release_memory](../enemy_vision/release_memory.py) 读取已核验的封版经验，通过 [encounters](../enemy_vision/encounters.py) 定位各对手的个人目录。
@@ -94,9 +114,9 @@ GitHub 的源码下载只包含提交中追踪的文件。把 ZIP 放在本机�
 | 核对对象 | 应检查的内容 |
 | --- | --- |
 | 源码 | 从干净副本执行 `python -B -S -m examples.replay`，核对第五场 408 帧、共享预警 3 次和专属预警 5 次。检查首页的图片与相对链接。 |
-| Core 候选包 | 从最终 ZIP 解压到空目录，在 `Start.cmd` 所在目录运行 `& ".\Start.cmd" --self-test`。确认离线推理和 CPU 训练通过，启动器显示“核心包”，实机按钮停用。 |
+| Core 候选包 | 解压最终 ZIP，给程序一个新的空个人目录。只安装 Steam PC 1.06 时检查 `--prepare`、`--check` 和 `--dry-run`，确认启动参数只有一项已核验的 `--native`。旧包导入模式仍使用两个已核验的 `--package`。离线复算用 `--replay`。 |
 | 独立权重、经验包 | 检查文件清单和各自的分发许可。经验包只应含经核对的数值数据、动作识别器和清单。原始数据库、个人路径、按键日志和录像留在本机。 |
-| Local 本地整包 | 保留在 `outputs\local-only`，排除整个目录。包里的角色、纹理、危字模板和地图事件含有游戏衍生内容。 |
+| Local 本地整包 | 保留在 `outputs\local-only`，排除整个目录。包里的角色、纹理、可选危字参考和地图事件含有游戏衍生内容。 |
 
 在仓库根目录查看 Git 实际追踪的二进制、数据库和输出文件。当前版本有意保留一个数值样例 `examples/emma-features.npz` 和 `outputs/teacher-audit` 下的两份 Markdown 对照记录。出现其他条目时，逐项核对来源和用途。
 
@@ -111,15 +131,15 @@ python -B -S tools/check_source.py
 ```
 
 ```powershell
-python -B -m portable.release prepare --core ".\outputs\github-release\R3-Core\AiforSekiro-R3-Win64-Core.zip" --weights ".\.build\input\AiforSekiro-R3-weights.zip" --history ".\.build\input\AiforSekiro-R3-experience.zip" --destination ".\outputs\github-release\v1.0.0"
+python -B -m portable.release prepare --core ".\outputs\github-release\R3-Core\AiforSekiro-R3-Win64-Core.zip" --weights ".\.build\input\AiforSekiro-R3-weights.zip" --history ".\.build\input\AiforSekiro-R3-experience.zip" --destination ".\outputs\github-release\v1.1.0-rc.3"
 ```
 
 ```powershell
-python -B -m portable.release check ".\outputs\github-release\v1.0.0"
+python -B -m portable.release check ".\outputs\github-release\v1.1.0-rc.3"
 ```
 
 校验会检查三个 ZIP、许可、说明和一份统一的 SHA-256 清单。程序按 `PORTABLE-R3` 识别版本，逐项核对源码、模型、经验、ME3 及内置运行环境。Local 即使被重命名也不会通过。校验失败时请保留报错，在新目录修正并重新构建。
 
 两份数值包都附有 [DATA_LICENSE.md](../DATA_LICENSE.md)。准备候选包时，程序核对旧包中原始数据的摘要，再写入许可声明。兼容旧版数据包不代表可以改变其数值内容。修改依赖或数据许可时，需要重新核对 `portable/versions.py` 中的权重包摘要和 `portable/release.py` 中的运行环境摘要。核对时应从已经验证的输入独立重建，避免仅凭一个来源不明的 ZIP 更新摘要。
 
-发布时只从通过检查的版本目录挑选附件。版本说明见 [v1.0.0](../docs/releases/v1.0.0.md)，程序、实验材料与依赖分别遵循 [MIT](../LICENSE)、[CC BY-NC 4.0](../DATA_LICENSE.md)及[第三方组件条款](THIRD_PARTY.md)。
+发布时只从通过检查的版本目录挑选附件。版本说明见 [v1.1.0-rc.3](../docs/releases/v1.1.0-rc.3.md)，程序、实验材料与依赖分别遵循 [MIT](../LICENSE)、[CC BY-NC 4.0](../DATA_LICENSE.md)及[第三方组件条款](THIRD_PARTY.md)。

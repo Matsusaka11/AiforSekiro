@@ -1,14 +1,24 @@
 # AiforSekiro
 
-[English](README.en.md) · [v1.0.0 说明](docs/releases/v1.0.0.md) · [常见问题](docs/README.md) · [离线回放](examples/README.md) · [Windows 启动器](docs/windows-portable.md) · [实战数据](docs/battle-prediction/release-r3.md) · [读源码](enemy_vision/README.md)
+[English](README.en.md) · [使用说明](docs/windows-portable.md) · [常见问题](docs/README.md) · [离线回放](examples/README.md) · [实战数据](docs/battle-prediction/release-r3.md) · [读源码](enemy_vision/README.md)
 
-**一个会从交手记录中学习防御时机的《只狼》实战代理。** 它在 PC 版的再战练习中观察敌人的武器、身体轮廓和双方相对位置，控制狼接近、攻击和防御。面对陌生对手时，它先用共享网络应战。积累实战记录后，它会为这个对手单独训练防御网络，再用另一场战斗校准出手时机。
+**AiforSekiro 是一个在《只狼》再战中学习防御时机的 AI。** 你可以自己练习，也可以让 AI 从交手记录中学习，为不同对手调整防御时机。
 
-| 你手边有什么 | 第一步 |
-| --- | --- |
-| 从 GitHub 克隆或用 **Code → Download ZIP** 下载的源码 | 用 Python 3.11 或以上版本[查看永真实战记录](#先跑一次离线回放)。无需安装游戏。 |
-| 已解压的 Windows 便携包 | 双击 `AiforSekiro.exe`，点 **离线回放**，让两个网络重新计算同一段交手。[查看界面和版本区别](docs/README.md) |
-| 只有浏览器 | 看下面的预警时序图，再[跟着第 8711 帧读一次防御决策](enemy_vision/README.md)。 |
+## [下载 Windows 交付包（318.5 MiB）](https://github.com/Matsusaka11/AiforSekiro/releases/download/v1.1.0-rc.3/AiforSekiro-R3-Win64-Core.zip)
+
+**v1.1.0-rc.3 预发布版** · [查看 Release](https://github.com/Matsusaka11/AiforSekiro/releases/tag/v1.1.0-rc.3) · [SHA-256 校验值](https://github.com/Matsusaka11/AiforSekiro/releases/download/v1.1.0-rc.3/SHA256SUMS.txt) · [启动器截图](docs/README.md#解压后从哪里开始)
+
+准备好 Windows x64 和正版 Steam 版《只狼》PC 1.06 后，只需下载上面的 **Core ZIP**。包内已有运行环境、练习组件、模型权重和 33 场历史经验。无需另找素材、安装 Python 或重新训练。GitHub 的 **Code → Download ZIP** 只提供源码。
+
+1. 备份存档，打开 Steam，退出原版游戏。将整个 ZIP 解压到新目录，保留 `app` 文件夹。
+2. 双击 `AiforSekiro.exe`，看到“可以启动练习”后点 **启动练习**。找不到游戏时，点 **选择游戏** 指向 `sekiro.exe`。
+3. 在游戏中进入已解锁的再战并锁定对手。只想自己练习时，到这一步即可。要让 AI 操作键鼠，先看[实战设置与停止方法](docs/windows-portable.md#第一次运行)。
+
+练习组件会在加载时给选定的敌人武器标紫、隐藏狼的外观，并在交战双方达到低血量条件时触发循环回血。退出后从 Steam 正常启动即可玩原版。
+
+> 本版已在原版安装上启动到标题页并确认紫色贴图加载。战斗中武器的显示、狼是否透明和循环回血仍待实机确认。[查看验证范围](docs/releases/v1.1.0-rc.3.md#验证范围)
+
+没有安装游戏也能试用。打开启动器，点 **离线回放** 即可复算永真第五场的 408 帧。源码用户可以[读取实战记录](#先跑一次离线回放)或[从 Core 导入组件](docs/setup.md#实机前还缺哪些材料)。
 
 ## 面对同一刀，两个模型什么时候会防御？
 
@@ -74,7 +84,7 @@ flowchart TD
 
 ## 新玩家能继承哪些经验？
 
-Windows 便携版把开发期间积累的经验和玩家自己的记录分开保存。两种便携包都能用封版模型复算样例。下表列出本地整包在实机练习中的初始选择。即使玩家自己的实战场数是 0，第一次挑战永真时也能用上第五场实战的专属防御网络。
+Windows 便携版把开发期间积累的经验和玩家自己的记录分开保存。两种便携包都能用封版模型复算样例。下表列出练习资源通过校验后各对手的初始选择。即使玩家自己的实战场数是 0，第一次挑战永真时也能用上第五场实战的专属防御网络。
 
 | 封版对手 | 历史场次 | 选招评分 | 新玩家首次练习时的防御网络 |
 | --- | ---: | ---: | --- |
@@ -88,7 +98,7 @@ Windows 便携版把开发期间积累的经验和玩家自己的记录分开保
 
 封版经验库来自普通弦一郎、破戒僧（幻影）和永真的 **33 场实战、608,994 帧、5,834 条选招评分**。程序能识别 19 个再战入口，17 个常规目标支持控制，三猿和樱龙只观察。这些数字反映开发与验证范围，尚无全 Boss 通关或完美弹反率结论。
 
-实机环境使用 Windows、Steam 版《只狼》1.06、练习模组、画面采集和只读游戏状态。源码仓库没有完整录像、经验库、游戏资源或训练好的权重。用源码复现实机环境时，请阅读[安装条件与缺失材料](docs/setup.md)和[实战启动与停止](training_mod/README.md)。实机操作和资源分发受[相关条款](NOTICE.md)限制。
+实机环境使用 Windows、Steam 版《只狼》1.06、练习模组、画面采集和只读游戏状态。源码仓库没有完整录像、经验库、游戏资源或防御网络权重。用源码复现实机环境时，请阅读[安装条件与缺失材料](docs/setup.md)和[实战启动与停止](training_mod/README.md)。实机操作和资源分发受[相关条款](NOTICE.md)限制。
 
 ## 项目索引
 

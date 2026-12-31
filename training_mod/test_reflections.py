@@ -8,17 +8,17 @@ import zlib
 
 from . import loop_check as ev, reflection_loop as loops
 from .reflections import ALL, BY_KEY
-from .test_loop import evaluate
+from .test_loop import PACKAGE, evaluate
 
 
-@unittest.skipUnless((loops.PACKAGE / "event").is_dir(), "requires the local 1.06 event package")
+@unittest.skipUnless((PACKAGE / "event").is_dir(), "requires the local 1.06 event package")
 class Reflections(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.bodies = {}
         cls.original = {}
         for f in ALL:
-            blob = (loops.PACKAGE/"event"/f.file).read_bytes()
+            blob = (PACKAGE/"event"/f.file).read_bytes()
             raw = loops.verify(f,blob)
             events,tables = ev.decode(raw,full=True)
             packed,extended = ev.decode(zlib.decompress(blob[76:]),full=True)
@@ -38,7 +38,7 @@ class Reflections(unittest.TestCase):
     def test_every_map_roundtrips_including_argument_tables_and_original_registrations(self):
         self.assertEqual(len(ALL),19)
         self.assertEqual(len({f.file for f in ALL}),19)
-        self.assertEqual(loops.verify_package(),78)
+        self.assertEqual(loops.verify_package(PACKAGE),78)
         with TemporaryDirectory() as temp:
             root=Path(temp)
             stock=root/"stock"

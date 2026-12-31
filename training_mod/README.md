@@ -2,7 +2,19 @@
 
 [返回首页](../README.md) · [安装与本机依赖](../docs/setup.md) · [离线回放](../examples/README.md)
 
-如果使用 Windows 本地整包，请按[启动器说明](../docs/windows-portable.md)操作。下面介绍从源码运行的步骤。先按安装说明准备本机游戏资源、识别参考图、权重和 `windows-capture==2.0.1`。本页所有命令从仓库根目录运行，两个 PowerShell 窗口都要使用配置好的 Python 环境。
+如果使用 Windows 便携版，请按[启动器说明](../docs/windows-portable.md)操作。下面介绍从源码运行的步骤。先按安装说明准备 PC 1.06、ME3、权重和 `windows-capture==2.0.1`。危字识别模型已内置。本页所有命令从仓库根目录运行，两个 PowerShell 窗口都要使用配置好的 Python 环境。
+
+## 首次准备
+
+推荐直接解压新版 Windows Core 运行。从源码启动时，在配置好的 Python 环境中执行下面的命令。程序从同版 Core ZIP 导入已核验的练习组件、ME3 和权重。游戏加载时自动应用练习效果。已有旧版 Local 的用户也可按[安装说明](../docs/setup.md#实机前还缺哪些材料)迁移。
+
+```powershell
+python -B -m portable.import_core .\AiforSekiro-R3-Win64-Core.zip
+python -B -m training_mod.prepare
+& ".\training_mod\Play-Loop.cmd" --dry-run
+```
+
+源码启动器和采集程序共用 `outputs/practice/pc106-r3-front-1/`。没有该目录时仍兼容旧的 `training_mod/package-monk-front` 和 `training_mod/loop`。损坏的缓存必须先修复。三种模组都不会写进游戏安装目录。
 
 ## 破戒僧的薙刀
 

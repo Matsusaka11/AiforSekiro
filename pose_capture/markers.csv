@@ -1,0 +1,17 @@
+id,bone,part,hex
+0,Head,头部,#FFCC00
+1,Spine2,胸部,#00FFCC
+2,Pelvis,骨盆中心,#6600FF
+3,L_UpperArm,左肩,#FF0066
+4,L_Forearm,左肘,#0066FF
+5,L_Hand,左腕,#00FF00
+6,R_UpperArm,右肩,#CCFF00
+7,R_Forearm,右肘,#CC00FF
+8,R_Hand,右腕,#FF6600
+9,L_Thigh,左髋,#FF0000
+10,L_Calf,左膝,#66FF00
+11,L_Foot,左踝,#2020FF
+12,R_Thigh,右髋,#00CCFF
+13,R_Calf,右膝,#FF00CC
+14,R_Foot,右踝,#00FF66
+15,Link,骨骼连线,#BFC9DE

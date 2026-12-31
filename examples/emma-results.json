@@ -1,0 +1,71 @@
+[
+  {
+    "fight": 1,
+    "capture_fps": 48.2476,
+    "game_speed": null,
+    "frames": 61053,
+    "active_seconds": 1241.8895,
+    "counts": {
+      "attacks": 295,
+      "guards": 109,
+      "wolf_loss": 176026,
+      "enemy_loss": 9180,
+      "wolf_at_one": 104
+    },
+    "per_minute": {
+      "attacks": 14.252,
+      "guards": 5.266,
+      "wolf_loss": 8504.428,
+      "enemy_loss": 443.518,
+      "wolf_at_one": 5.025,
+      "wolf_max_hp_loss": 7.59324,
+      "enemy_max_hp_loss": 0.0321
+    }
+  },
+  {
+    "fight": 4,
+    "capture_fps": 48.5815,
+    "game_speed": null,
+    "frames": 58480,
+    "active_seconds": 1102.9691,
+    "counts": {
+      "attacks": 305,
+      "guards": 115,
+      "wolf_loss": 153197,
+      "enemy_loss": 11431,
+      "wolf_at_one": 73
+    },
+    "per_minute": {
+      "attacks": 16.592,
+      "guards": 6.256,
+      "wolf_loss": 8333.705,
+      "enemy_loss": 621.831,
+      "wolf_at_one": 3.971,
+      "wolf_max_hp_loss": 7.44081,
+      "enemy_max_hp_loss": 0.04501
+    }
+  },
+  {
+    "fight": 5,
+    "capture_fps": 48.9215,
+    "game_speed": null,
+    "frames": 33889,
+    "active_seconds": 686.0825,
+    "counts": {
+      "attacks": 261,
+      "guards": 193,
+      "wolf_loss": 56770,
+      "enemy_loss": 25160,
+      "wolf_at_one": 32
+    },
+    "per_minute": {
+      "attacks": 22.825,
+      "guards": 16.878,
+      "wolf_loss": 4964.709,
+      "enemy_loss": 2200.318,
+      "wolf_at_one": 2.798,
+      "wolf_max_hp_loss": 4.43278,
+      "enemy_max_hp_loss": 0.15926
+    }
+  }
+]

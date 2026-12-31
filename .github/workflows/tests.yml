@@ -1,0 +1,63 @@
+name: Tests
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public:
+    name: Public files and replay on Python 3.11
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Inspect tracked files, documentation and dependency pins
+        run: python -B -S tools/check_source.py
+      - name: Reproduce the public example without site packages
+        run: |
+          python -B -S -m examples.replay
+          python -B -S -m examples.guard_chart --check
+          python -B -S -m unittest -v examples.test_replay tools.test_source portable.test_release
+
+  windows:
+    name: Windows x64 offline tests on Python 3.14
+    runs-on: windows-2025
+    needs: public
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.3"
+          architecture: x64
+      - name: Fetch the verified CPU build cache
+        run: python -B -m portable.fetch --cache .build/windows-cache
+      - name: Install project requirements from the verified cache
+        run: >-
+          python -m pip install --no-index --only-binary=:all:
+          --find-links .build/windows-cache/wheels -r requirements.txt
+      - name: Install the capture dependency without accessing a window
+        run: >-
+          python -m pip install --no-index --only-binary=:all: --require-hashes
+          --find-links .build/windows-cache/wheels -r training_mod/capture-requirements.txt
+      - name: Check all runtime dependencies
+        run: python -m pip check
+      - name: Import the Windows capture class
+        run: python -B -c "from enemy_vision.wgc import capture_class; print(capture_class().__name__)"
+      - name: Run tests without a game, recordings or private weights
+        run: python -B -m unittest discover -v

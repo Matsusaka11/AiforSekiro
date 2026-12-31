@@ -1,0 +1,163 @@
+﻿c1010	0	#00#	c1010_katana_rope_Decal	258	952
+c1010	2	#02#	c1010_katana_rope_Decal	258	952
+c1010	11	#07#	c1010_stone	136	0
+c1010	27	#05#	c1010_Weaponmerge01_Decal	1951	0
+c1010	31	#04#	c1010_Weaponmerge01_Decal	266	1432
+c1010	40	#06#	c1010_Weaponmerge01_Decal	64	0
+c1011	1	#00#	c1011_katana_rope_Decal	258	952
+c1011	2	#02#	c1011_katana_rope_Decal	258	952
+c1012	0	#00#	c1012_katana_rope_Decal	258	952
+c1012	2	#02#	c1012_katana_rope_Decal	258	952
+c1012	9	#07#	c1012_stone	136	0
+c1012	13	#05#	c1012_Weaponmerge01_Decal	1951	0
+c1012	14	#04#	c1012_Weaponmerge01_Decal	266	1432
+c1012	19	#06#	c1012_Weaponmerge01_Decal	64	0
+c1020	0	#00#	c1020_weapon	292	864
+c1020	2	#02#	c1020_weapon	232	864
+c1020	5	#04#	c1020_weapon	292	864
+c1021	0	#08# yari	c1021_spear	324	2508
+c1030	2	c1030_wepon2	c1030_WeponA_Decal	2901	20789
+c1040	2	c9530_wepon2	c1040_WeponA_Decal	2901	20789
+c1050	0	#00# c1050_weapon	c1050_weapon	544	2716
+c1060	5	#00#	c1060_dart	608	0
+c1060	6	#01#	c1060_dagger	312	336
+c1060	7	#02#	c1060_spear	784	356
+c1070	11	#00# c1070_katana	c1070_Wepon_e	147	1216
+c1080	10	default	c1080_wepon_Decal	7294	0
+c1110	3	#02#c9650_wepon	c1110_Parts_Decal	3016	0
+c1111	2	#02#	c1111_Parts_Decal	3016	0
+c1120	12	Material #217	c1120_Wepon_Decal	2340	504
+c1130	3	matelal_A	c1130_sword_m	102	532
+c1140	8	03 - Default	c1140_spear	226	2090
+c1180	15	#00#	c1180_mallet	536	72
+c1180	16	#01#	c1180_weapon_kanabou	2624	0
+c1180	17	#02#	c1180_weapon_bell	8084	0
+c1180	55	#03#	c1180_Board	398	0
+c1180	58	#05#	c1180_Board_Damage	398	0
+c1181	11	#00#	c1181_mallet	536	72
+c1181	12	#01#	c1181_weapon_kanabou	2624	0
+c1181	13	#02#	c1181_weapon_bell	8084	0
+c1190	0	#00# c1190_Wepon001	c1190_Wepon001	100	1128
+c1190	1	#01# c1190_Wepon002	c1190_Wepon002	1930	0
+c1190	2	#02# c1190_Wepon001	c1190_Wepon001	6454	0
+c1190	3	#03# c1190_Wepon003	c1190_Wepon003	4586	0
+c1190	4	#04# c1190_Wepon002	c1190_Wepon002	144	0
+c1190	5	#05# c1190_Wepon002	c1190_Wepon002	360	0
+c1190	6	#01# c1190_Wepon002_2	c1190_Wepon002_2	922	0
+c1191	8	#01# c1190_Wepon002	c1191_Wepon002	1930	0
+c1191	9	#04# c1190_Wepon002	c1190_Wepon002	144	0
+c1191	10	#01# c1190_Wepon002_2	c1191_Wepon002_2	922	0
+c1210	2	#0#	c1219_bell_e	1352	0
+c1220	6	#01# c1220tue	c1220_Wepon_B	3016	0
+c1220	42	#04#	c1220_Wepon_A	1808	0
+c1220	43	#05#	c1220_Wepon_A	1808	0
+c1220	44	#06#	c1220_Bomb	371	0
+c1220	45	#07#	c1220_Bomb	371	0
+c1250	0	#01# migi_katana	c1250_weapon_Sword	258	1472
+c1250	1	#00# hinawazyu	c1250_weapon_Matchlock	1951	0
+c1250	2	#02# hidari_katana	c1250_weapon_Sword	258	1472
+c1260	25	#03#	c1260_dora_Decal	612	0
+c1300	0	#00#MI_c1300_weapon00_00	c1300_weapon	1620	0
+c1300	1	#01#MI_c1300_weapon01_00	c1300_weapon01_00	1491	0
+c1310	3	#00# katana	c1310_katana	273	1341
+c1310	4	#02# nagitana	c1310_nagitana	176	2192
+c1310	5	#03# yumi	c1310_yumi	2476	0
+c1310	7	#06# c1310_Ball	c1310_mari	832	0
+c1310	10	#04# ya	c1310_yumi	1366	0
+c1340	3	#00#	c1340_weapon01	834	2472
+c1350	3	#00#	c1350_weapon01	834	2472
+c1360	12	#01# naihu	c1360_weapon_Dagger	300	1102
+c1361	4	#01#	c1361_weapon_Dagger	300	2524
+c1400	9	#00#	c1400_weapon01_Decal	194	1467
+c1450	16	#02#	c1459_weapon01_Decal	1610	372
+c1450	17	#00#	c1459_weapon01_Decal	2476	2280
+c1450	20	#01#	c1459_weapon01_Decal	1610	372
+c1451	6	02	c1451_weapon01_Decal	1610	372
+c1460	6	#00#	c1459_weapon01_Decal	1610	372
+c1460	7	#00#	c1459_weapon01_Decal	2476	2280
+c1460	9	#00#	c1459_weapon01_Decal	1610	372
+c1470	8	#00#	c1470_weapon_Decal	344	3265
+c1500	0	#03# kuwa	c1500_Wepon_Decal	610	260
+c1500	1	#04# takeyari	c1500_Wepon_Decal	820	0
+c1500	2	#02# kumade	c1500_Wepon_Decal	796	180
+c1500	3	#06# kaziduka	c1500_Wepon_Decal	1720	0
+c1500	4	#00# isi	c1500_stone_Decal	82	0
+c1500	5	#01# houtyou	c1500_Wepon_Decal	186	166
+c1500	6	#05# net	c1500_net_e_Decal	536	0
+c1500	7	#07# Ladle	c1500_Wepon_Decal	792	0
+c1500	10	#05# take	c1500_Wepon_Decal	1394	0
+c1501	0	#03# kuwa	c1501_Wepon_Decal	610	260
+c1501	1	#04# takeyari	c1501_Wepon_Decal	820	0
+c1501	2	#02# kumade	c1501_Wepon_Decal	796	180
+c1501	3	#06# kaziduka	c1501_Wepon_Decal	1720	0
+c1501	4	#00# isi	c1501_stone_Decal	82	0
+c1501	5	#01# houtyou	c1501_Wepon_Decal	186	166
+c1501	6	#05# net	c1501_net_e_Decal	536	0
+c1501	7	#07# Ladle	c1501_Wepon_Decal	792	0
+c1501	10	#05# take	c1501_Wepon_Decal	1394	0
+c1510	0	#03# kuwa	c1510_Wepon_Decal	610	260
+c1510	1	#04# takeyari	c1510_Wepon_Decal	820	0
+c1510	2	#02# kumade	c1510_Wepon_Decal	796	180
+c1510	3	#06# kaziduka	c1510_Wepon_Decal	1720	0
+c1510	4	#00# isi	c1510_stone	82	0
+c1510	5	#01# houtyou	c1510_Wepon_Decal	186	166
+c1510	6	#07# Ladle	c1510_Wepon_Decal	792	0
+c1550	2	#00# Material	c1559_katana	142	916
+c1550	3	#01# Material	c1559_weapon01_Decal	270	312
+c1550	4	#02# Material	c1559_weapon01_Decal	146	613
+c1550	5	#03# Material	c1559_weapon01_Decal	1480	0
+c1550	6	#04# Material	c1559_weapon01_Decal	764	0
+c1550	7	#7#	c1559_weapon01_Decal	106	0
+c1700	32	#00# katana	c1700_sword	380	4940
+c1700	34	#01# kotachi	c1700_sword	332	5424
+c1700	36	#02# zyuu_02	c1700_gun	3077	0
+c1700	37	#05# tama	c1700_gun	2826	0
+c1700	38	#03# kaen_02	c1700_flamethrower	8396	2552
+c5000	24	c5000_Wepon02	c5000_Wepon2	584	1226
+c5005	17	c5005_wepon	c5005_weapon_phantom_Decal	584	1226
+c5060	13	#02#	c5069_sword	516	5930
+c5060	20	#00#	c5069_Wepon_Decal	608	0
+c5060	21	#01#	c5069_Wepon_Decal	88	1152
+c5061	3	Material #279	c5069_sword	516	16312
+c5061	21	#00#	c5069_Wepon_Decal	608	0
+c5061	22	#01#	c5069_Wepon_Decal	88	1152
+c5080	13	#01#	c5080_yari_Decal	556	6356
+c5080	23	#00#	c5080_yari_Decal	556	6360
+c5090	7	Material #12	c5090_weapon	112	6636
+c5100	8	#01# c5100_weapon_blade	c5100_weapon_e_Decal	702	2508
+c5200	5	#10# weapon	c5200_Wepon	9752	1252
+c5300	1	#00#	c5300_wepon_Decal	1932	0
+c5300	9	#01#	c5300_wepon_Decal_A	2253	0
+c5300	11	c5300_Wepom_A	c5300_wepon_Decal	857	0
+c5320	1	#00#_c5320_Wepon	c5320_wepon_Decal	2701	0
+c5320	8	#01#	c5320_wepon_Decal_A	2701	0
+c5320	10	material	c5320_wepon_Decal	582	0
+c5400	10	#00#	c5409_weapon00_Decal	260	7548
+c5400	13	#06#	c5409_weapon01_Decal	5371	0
+c5400	14	#07#	c5409_weapon01_Decal	5371	0
+c5400	15	#01#	c5409_weapon00_Decal	260	5624
+c5400	20	#11#	c5409_yari_Decal	572	6352
+c5420	23	00	c5409_weapon00_Decal	260	6548
+c5430	8	#00#	c5408_weapon00_Decal	282	4044
+c5430	11	#01#	c5408_weapon00_Decal	282	6524
+c5440	15	#00#	c5408_weapon00_Decal	282	4044
+c7000	8	#00#Short Sword	c7000_Wepon_Decal	31	100
+c7000	11	#03#Short Sword2	C[AMSN]_Decal	31	100
+c7100	1	#00#MI_c7109_wearrow_00	c7109_we_arrow01	140	0
+c7100	2	katana	c7109_we_sword01	332	13628
+c7100	6	yumi	c7109_we_bow01	5534	5534
+c7101	23	katana	c7109_we_sword01	332	13534
+c7101	25	yumi	c7109_we_bow01	5534	5534
+c7101	27	#00#MI_c7109_wearrow_00	c7109_we_arrow01	140	0
+c7110	10	#01#MI_c7110_wesword00_00	c7109_we_sword02A	260	10952
+c7110	13	#02#MI_c7110_wesword01_00	c7109_we_sword01	426	13628
+c7110	16	yumi	c7109_we_bow02	5534	5534
+c7110	17	#00#MI_c7109_wearrow_00	c7109_we_arrow01	140	0
+c7111	10	#01#MI_c7110_wesword00_00	c7109_we_sword02A	260	10952
+c7111	13	#02#MI_c7110_wesword01_00	c7109_we_sword01	426	13628
+c7111	16	yumi	c7109_we_bow02	5534	5534
+c7111	17	#00#MI_c7109_wearrow_00	c7109_we_arrow01	140	0
+c7400	26	#00#c7400_Wepon	c7409_weapon	306	244
+c7401	36	#00#c7400_Wepon	c7409_weapon	306	244
+c7410	12	#04#MI_c7410_we_00	c7410_weapon	292	864
+c7510	4	#01#	c7510_weapon_Dagger	300	1102

@@ -1,0 +1,4 @@
+5a8601035706a274b0fe43613295e0f22343ab4e4a2930e2ef0ff56f36722624  outputs/weapon-geometry/reflection-guard-1/guard.npz
+33fb53cdd977696c3e5d42f38fd459936027221ecf0d493c4974866441a4f38a  outputs/teacher-memory-r3/emma/enemy-guard-3-front-unspecified.npz
+92de4e00cbca77d02ea876834c89adc4ee2836c5f396d07236ec81cd49544e22  outputs/teacher-audit/20261229-battle-prediction/fp32/mixed/student.npz
+76a54c232db070ee33239b53eb1e9d17c6a0ed08bb3f1f1c1a9f93886eebe3b2  outputs/teacher-audit/20261229-battle-prediction/fp32/mixed/calibration.json

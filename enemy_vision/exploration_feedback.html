@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>狼的探索记录 · @@NAME@@</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f2;color:#233335;font:16px/1.7 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:40px 4vw}header{border-top:4px solid #1b645a;padding-top:24px}
+h1,h2{line-height:1.35;margin:10px 0}h1{font-size:clamp(28px,4vw,44px)}h2{margin-top:38px;font-size:23px}
+small,p,footer{color:#4c6061}small{letter-spacing:.06em}a,.gain{color:#076653}.loss{color:#ab4020}
+section,.shots{display:flex;gap:12px;flex-wrap:wrap}article,.shots a{flex:1 1 195px}
+article{padding:15px 18px;background:#173f3e;color:#d1ebe3;border-radius:8px}strong{display:block;font-size:30px;color:white}
+.scroll{overflow-x:auto}table{border-collapse:collapse;white-space:nowrap;background:white;width:100%;text-align:right}
+th,td{padding:8px 13px;border-bottom:1px solid #dfE6e3}th{background:#deebe7;color:#1b4c46}tr:hover{background:#f1f9f6}
+details{border-top:1px solid #d4ddda;padding:10px 15px;background:white}summary{cursor:pointer}
+details[open] summary{font-weight:bold}.excluded summary{color:#606b6a}.shots a{text-decoration:none;font-size:14px}
+img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:#183330;border-radius:4px}
+input{accent-color:#12584f}label{display:inline-block;padding:6px 12px 12px 0;cursor:pointer}
+#used:checked~div .excluded,#attacks:checked~div details:not(.attack):not(.thrust),#omit:checked~div .credited{display:none}
+.changes{display:flex;gap:8px;flex-wrap:wrap}.changes a{background:#deebe7;color:#1b4c46;padding:6px 14px;border-radius:6px}
+details:target{border-left:4px solid #1b645a;background:#ecf6f1}
+footer{margin:25px 0 8px;font-size:14px}footer a{margin-right:16px}
+</style>
+<main>
+<header><small>@@BOSS@@再战　 /　 @@NAME@@</small>
+<h1>哪些尝试影响了下一轮？</h1>
+<p>@@SOURCE@@</p></header>
+<section>@@CARDS@@</section>
+@@DECISIONS@@
+<h2>自动操作期间的实战记录</h2>
+@@ACTIVE@@
+<h2>每轮开始时的选择概率</h2>
+<p>同一轮内保持不变。逐轮学习时，已完成的有效尝试会影响后续轮次。近身和远处剩余的概率用于等待。遇危时可在空格垫步和 W 加左 Shift 前跳中选择。</p>
+<div class="scroll"><table><thead><tr><th>轮次</th><th>有效次数</th><th>近身出刀</th><th>近身绕行</th><th>远处接近</th><th>近危垫步</th><th>远危垫步</th>@@EXTRA_HEADERS@@</tr></thead>
+<tbody>@@ROUNDS@@</tbody></table></div>
+<h2>逐次查看按键和结果</h2>
+<p>点开一行查看原始画面。近身、远处和危招分别先观察 600、300 和 500 毫秒。@@COUNTER_WINDOWS@@下一次操作前，最多跟踪至开始后 1.5 秒，后续首次生命损失按 30% 计分。整段观察可能包含其他操作，重叠的掉血记录不能相加。</p>
+<input type="radio" id="all" name="show" checked><label for="all">全部</label>
+<input type="radio" id="attacks" name="show"><label for="attacks">只看出刀</label>
+<input type="radio" id="used" name="show"><label for="used">已计分</label>
+<input type="radio" id="omit" name="show"><label for="omit">已排除</label>
+<div>@@ITEMS@@</div>
+<footer>@@COST@@ 得分是训练用的估计值。架势和生命变化可能有多种原因，不能单独确认一次命中或识破。图片取自同一片段中结算时刻及之前保存的画面。帧号从 0 开始。<br>
+<a href="summary.json">完整统计</a><a href="credits.jsonl">逐次计分</a><a href="follow-up.jsonl">整段观察</a></footer>
+</main>
+<script>
+function showFrame(){
+ const row=document.querySelector('details:target')
+ if(!row)return
+ document.getElementById('all').checked=true
+ row.open=true
+ row.scrollIntoView({block:'start'})
+}
+window.addEventListener('hashchange',showFrame)
+showFrame()
+</script>
+</html>

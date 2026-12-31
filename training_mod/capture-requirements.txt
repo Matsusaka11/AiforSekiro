@@ -1,0 +1,5 @@
+# Windows x64, CPython 3.14. Pin the whole dependency tree for --require-hashes.
+# Use a single cv2 distribution for replay and capture.
+numpy==2.4.4 --hash=sha256:715d1c092715954784bc79e1174fc2a90093dc4dc84ea15eb14dad8abdcdeb74
+opencv-python==5.0.0.93 --hash=sha256:f90ba04b8f73bc5c3814037699739f0156f597338a98f05956c684e7c3ca10d2
+windows-capture==2.0.1 --hash=sha256:209c2318e2168802b9afd1005e99499639e8835e71a1e188a3ddc77c7ccc3f04

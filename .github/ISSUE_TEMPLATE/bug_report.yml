@@ -1,0 +1,50 @@
+name: 问题反馈 / Bug report
+description: 说明如何复现安装、回放或训练问题。Report a reproducible problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        若涉及意外控制、资料泄露或其他安全风险，请先阅读仓库根目录的 SECURITY.md，避免公开敏感信息。
+        For security issues, use the private reporting guidance in SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: 版本或提交 / Version or commit
+      placeholder: v1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: entry
+    attributes:
+      label: 运行方式 / Entry point
+      options:
+        - 源码日志回放 / Log replay
+        - 源码模型复算 / Model verification
+        - Windows Core
+        - 本机实战或观察 / Authorized local practice
+        - 安装、构建或测试 / Setup, build or tests
+        - 其他 / Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 系统与环境 / Environment
+      description: 系统版本、架构，以及从源码运行时使用的 Python 版本。OS, architecture and Python if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 最小复现步骤 / Steps to reproduce
+      description: 列出操作顺序或已隐去本机路径的命令。List steps or commands without personal paths.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 预期与实际结果 / Expected and actual results
+      description: 可摘录最后几行已脱敏报错。Please redact logs. Do not attach game files, saves or raw recordings.
+    validations:
+      required: true

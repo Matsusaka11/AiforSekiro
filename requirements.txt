@@ -1,0 +1,9 @@
+# Python 3.14.3, Windows x64. The log-only example needs no packages.
+# Capture has a separate hashed requirement in training_mod/capture-requirements.txt.
+-r examples/requirements.txt
+scipy==1.17.1
+scikit-learn==1.8.0
+joblib==1.5.3
+threadpoolctl==3.6.0
+pillow==12.1.1
+torch==2.11.0

@@ -1,0 +1,23 @@
+name: 改进建议 / Feature request
+description: 说明使用场景、目前的限制，以及如何判断改进是否有效。Suggest an improvement.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题 / Problem
+      description: 哪个版本和场景遇到了什么限制？Describe the current limitation and where you see it.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的变化 / Proposed behavior
+      description: 描述用户或模型会看到的变化。What should change for the user or the model?
+    validations:
+      required: true
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: 如何验证 / Evaluation
+      description: 建议一个测试、可公开的样例或衡量指标。Suggest a test or metric. Do not share private game data.

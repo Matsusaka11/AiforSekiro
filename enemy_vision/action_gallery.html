@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self' file:;style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>教师动作分组复盘</title>
+<style>
+:root{color-scheme:dark;--line:#364149;--mint:#7fdfcc;--sub:#bdc8c9}
+*{box-sizing:border-box}body{margin:0;background:#11171b;color:#f2f4ef;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1460px;margin:auto;padding:22px 3vw 45px}header,.line,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{justify-content:space-between}h1{font-size:24px;margin:0}h2{font-size:18px;margin:9px 0 4px}p{color:var(--sub);margin:4px 0 10px}
+a,strong{color:var(--mint)}a{text-decoration:none}a:hover{text-decoration:underline}
+nav{padding:12px 0;margin:12px 0;border-block:1px solid var(--line)}
+select,button{font:inherit;max-width:100%;color:#e8eeef;background:#222e34;border:1px solid #475861;padding:6px 10px;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.45}button:hover:enabled,select:hover{border-color:var(--mint)}#counter{margin-left:auto;color:var(--sub)}
+details{margin:12px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}summary{color:var(--mint);cursor:pointer}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.stat{background:#1c272c;padding:10px 14px;border-radius:6px;color:var(--sub)}.stat b{display:block;font:600 26px/1.24 system-ui;color:#e7efe9}
+.stat:first-child b{color:var(--mint)}#details{color:#e8cda2}small,footer{color:var(--sub)}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:7px 0 13px}
+figure{margin:0}img{display:block;width:100%;aspect-ratio:1.4;object-fit:cover;border-radius:4px;border:2px solid transparent}
+body.wide img{aspect-ratio:16/9}figure:nth-child(3) img{border-color:var(--mint)}figcaption{text-align:center;font-variant-numeric:tabular-nums;font-size:13px}
+.line span{color:var(--sub)}footer{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.sep{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:800px){#metrics{grid-template-columns:repeat(2,1fr)}main{padding:14px 3vw}.strip{gap:2px}img{aspect-ratio:.95}#counter{margin-left:0}.stat{padding:8px}select{font-size:14px}h1{font-size:20px}}
+</style></head><body>
+<main>
+<header><h1>教师动作分组复盘</h1><a id="back" href="index.html">返回片段对照</a></header>
+<p>__TITLE__</p>
+<div id="metrics"></div>
+<p id="about"></p>
+<p id="review" hidden></p>
+__STUDENTS__
+<nav>
+<select id="filter" aria-label="筛选条件">
+<option value="all">全部候选片段</option><option value="known">开局已有组</option>
+<option value="old">旧版新发号</option><option value="joined">同一动作有多段</option>
+<option value="created">本场新建组</option><option value="unmatched">战后仍未归组</option>
+<option value="changes">片段内有状态变化</option>
+<option value="repeated">至少两轮有交锋线索</option>
+<option value="quiet">尚无状态变化记录</option>
+<option value="inspect">组内衔接待复查</option>
+</select>
+<select id="group" aria-label="按战后编号筛选"><option value="">全部动作组</option></select>
+<select id="list" aria-label="选择片段"></select><span id="counter"></span>
+<button id="prev">← 上一段</button><button id="next">下一段 →</button>
+<label><input type="checkbox" id="wide"> 完整画面</label></nav>
+<h2 id="status"></h2><p id="details"></p><div id="views"></div>
+<footer>点击图片可看原图。绿框标出运动变化最强的时刻。画面从 0 开始计数，区间不含右端。<br>
+A 编号表示独立出现过的相似运动，可能包含移动、收招或受击。每行的五张图仅供检查。战后边界使用了后续画面，不能据此计算学生的提前量。</footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const {items,groups:g,spans,examples,audit}=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};
+if(audit){$('back').href='../index.html';$('back').textContent='返回 13 场对照'}
+if(!items.some(x=>x.old_new))$('filter').querySelector('[value=old]').remove();
+for(const [k,v] of [['开局已有组认出',g.recognized+' / '+g.candidates],['战后新增动作组',g.new_ids.length],['合并旧组',Object.keys(g.aliases).length],['战后仍未归组',g.candidates-g.assigned_after]]){
+ const box=el('div',k);box.className='stat';box.append(el('b',v));$('metrics').append(box);
+}
+$('about').textContent='本场开始时有 '+g.before+' 组，结束后有 '+g.after+' 组。相同顺序和间隔反复出现时，多个片段可组成一个动作。本场有 '+spans.filter(s=>s.parts.length>1).length+' 次这样的记录。';
+const inventory=g.inventory;
+const profile=x=>inventory?.profiles?.[x.action_after];
+if(inventory){
+ $('review').hidden=false;
+ $('review').textContent='全库有 '+inventory.repeated+' 组在至少两轮中与狼的生命或架势变化同时出现，'+inventory.once+' 组只出现过一轮这样的变化，'+inventory.no_change+' 组没有这种记录。'+(inventory.review.length?'另有 '+inventory.review.length+' 组的部分衔接已低于建组要求，保留原编号供复查。':'')+'这些线索只用于事后核对，不能直接当成招式数。';
+}else{
+ for(const key of ['repeated','quiet','inspect'])$('filter').querySelector('[value='+key+']').remove();
+}
+const multi=new Map();
+for(const s of spans)if(s.parts.length>1)for(const p of s.parts)multi.set(p.start,s);
+for(const k of [...new Set(items.map(x=>x.action_after).filter(Boolean))].sort())$('group').add(new Option(k,k));
+let filtered=[];
+function strip(title,v){
+ if(!v)return;
+ const h=el('div');h.className='line';h.append(el('strong',title),el('span',v.folder+'　['+v.start+', '+v.end+')'));
+ const grid=el('div');grid.className='strip';
+ for(const n of v.picks){
+  const f=el('figure'),a=el('a'),img=el('img');
+  a.href=v.path+'/'+String(n).padStart(8,'0')+'.jpg';a.target='_blank';a.rel='noopener';
+  img.src=a.href;img.alt=title+' 第 '+n+' 帧';a.append(img,el('figcaption',n));f.append(a);grid.append(f);
+ }
+ $('views').append(h,grid);
+}
+function show(){
+ const idx=$('list').selectedIndex,x=filtered[idx];
+ $('counter').textContent=(idx+1)+' / '+filtered.length;
+ $('prev').disabled=idx<=0;$('next').disabled=idx+1>=filtered.length;
+ $('views').replaceChildren();$('status').textContent='没有符合条件的片段';$('details').textContent='';
+ if(!x)return;
+ const v=x.view;
+ $('status').textContent='第 '+x.episode+' 轮　开局库判断为 '+(x.action_before||'未知')+'　→　战后 '+(x.action_after||'未归组');
+ const note=['旧片段号 '+(x.old||'未知')];
+ if(x.old_new)note.push('旧版新发 '+x.old_new);
+ if(x.status==='low_visibility')note.push('可见画面不足');
+ if(x.phase_after)note.push('组内片段编号 '+x.phase_after);
+ if(x.changes)note.push('出现 '+x.changes+' 次狼的状态变化');
+ const p=profile(x);
+ if(p)note.push('全库 '+p.parts+' 段，来自 '+p.runs+' 场 '+p.rounds+' 轮，其中 '+p.changed_rounds+' 轮有状态变化');
+ if(p?.pair_support===false)note.push('部分片段的衔接待复查');
+ $('details').textContent=note.join('　·　');
+ strip('本次观察',v);
+ const span=multi.get(v.start);
+ if(span){
+  const p=el('p','这次动作覆盖 ['+span.start+', '+span.end+')。点击可逐段核对。');
+  for(const part of span.parts){
+   const b=el('button','帧 '+part.peak);b.disabled=part.start===v.start;
+   b.onclick=()=>{$('filter').value='all';$('group').value='';filter(part.start)};p.append(' ',b);
+  }
+  $('views').append(p);
+ }
+ let refs=(examples[x.phase_after]||[]).filter(t=>!(t.same&&t.start===v.start));
+ refs.sort((a,b)=>Number(a.same)-Number(b.same));
+ if(!refs.length){$('views').append(el('p','这个片段没有可供对照的已确认样例。'));return}
+ const h=el('h2','同一组内片段的建组样例');h.className='sep';$('views').append(h);
+ for(const v of refs)strip((v.same?'本场':'往场')+'第 '+v.episode+' 轮',v);
+}
+function filter(start){
+ const kind=$('filter').value,id=$('group').value;
+ filtered=items.filter(x=>(!id||x.action_after===id)&&({all:true,old:x.old_new,known:x.action_before,created:g.new_ids.includes(x.action_after),joined:multi.has(x.view.start),unmatched:!x.action_after,changes:x.changes,repeated:profile(x)?.changed_rounds>=2,quiet:profile(x)?.changed_rounds===0,inspect:profile(x)?.pair_support===false}[kind]));
+ $('list').replaceChildren(...filtered.map(x=>new Option('帧 '+x.view.peak+'　'+(x.action_after||'未归组'))));
+ const at=filtered.findIndex(x=>x.view.start===start);if(at>=0)$('list').selectedIndex=at;show();
+}
+$('filter').onchange=$('group').onchange=()=>filter();$('list').onchange=show;
+$('prev').onclick=()=>{$('list').selectedIndex--;show()};$('next').onclick=()=>{$('list').selectedIndex++;show()};
+$('wide').onchange=()=>document.body.classList.toggle('wide',$('wide').checked);
+document.addEventListener('keydown',e=>{if(e.target.tagName!=='SELECT'){if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()}});
+const url=new URLSearchParams(location.search);
+if(url.has('filter')&&[...$('filter').options].some(o=>o.value===url.get('filter')))$('filter').value=url.get('filter');
+if(url.has('group')&&[...$('group').options].some(o=>o.value===url.get('group')))$('group').value=url.get('group');
+filter(url.has('start')?Number(url.get('start')):undefined);
+</script></body></html>

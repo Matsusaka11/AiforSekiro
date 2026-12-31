@@ -1,0 +1,30 @@
+# Local builds, game assets, downloaded dependencies and recordings
+/.build/
+/downloads/
+/video/
+/SekiroImGui/
+/pelican.html
+/training_mod/loop/
+/training_mod/package/
+/training_mod/package-monk/
+/training_mod/package-monk-front/
+/enemy_weapon_checker/package/
+/pose_capture/package/
+/pose_capture/rig/
+/pose_capture/previews/
+# Machine-local state, weights, databases, source captures and reports
+/outputs/*
+!/outputs/teacher-audit/
+/outputs/teacher-audit/*
+!/outputs/teacher-audit/20261226-context-size/
+!/outputs/teacher-audit/20261229-current-frame/
+/outputs/teacher-audit/*/*
+!/outputs/teacher-audit/20261229-current-frame/README.md
+!/outputs/teacher-audit/20261226-context-size/README.md
+*.pyc
+__pycache__/
+.idea/
+.vscode/
+.env
+.venv/
+.pytest_cache/

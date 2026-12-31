@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>教师动作对照</title>
+<style>
+header a{color:#6ee6ca!important}
+*{box-sizing:border-box}body{margin:0;background:#111417;color:#f2f2ed;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1600px;margin:auto;padding:24px 3vw}h1{font-size:24px;margin:0}p{color:#b4bdbf;margin:6px 0 14px}
+header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between}
+nav{padding:14px 0;border-block:1px solid #343a40;margin-bottom:20px}button,select{background:#20262b;color:#f1f4f4;
+border:1px solid #48535c;border-radius:5px;padding:8px 12px;font:inherit;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#54dfbd}button:disabled{opacity:.45;cursor:default}
+#steps{margin-left:auto}#tag{color:#6ee6ca;font-weight:650;font-size:20px}h2{margin:0;font-size:16px}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:9px 0 16px}
+figure{margin:0;overflow:hidden}a{display:block;color:#bbc6c8;text-decoration:none}img{display:block;width:100%;
+aspect-ratio:1.15;object-fit:cover;border-radius:4px;border:2px solid transparent}body.wide img{aspect-ratio:16/9}
+figure:nth-child(3) img{border-color:#67d6bc}figcaption{text-align:center;font-variant-numeric:tabular-nums}
+figure:nth-child(3) figcaption{color:#70e5cc}small{font-size:14px;color:#adbbc0}#meta{color:#eccea3}
+footer{border-top:1px solid #343a40;padding-top:10px;margin-top:20px;color:#b0bcc2}
+@media(max-width:760px){.strip{gap:2px}main{padding:15px 10px}nav{gap:6px}button,select{padding:6px}#steps{margin:0}figcaption{font-size:12px}}
+</style>
+<main>
+<header><h1>教师动作对照</h1><a href="library.html">查看片段库和重复顺序 ↗</a>__COMPARISON__<label><input id="wide" type="checkbox"> 显示完整画面</label></header>
+<p>__SUBTITLE__</p>
+<nav>
+<select id="filter" aria-label="筛选候选"><option value="all">全部片段</option><option value="recognized">沿用编号</option>
+<option value="promoted">建立新组</option><option value="unknown">暂未认出</option><option value="ambiguous">有多个匹配</option>
+<option value="low_visibility">可见范围不足</option><option value="suggest">有防御建议</option>
+</select>
+<select id="group" aria-label="按编号筛选"><option value="">全部编号</option></select>
+<select id="list" aria-label="选择动作"></select>
+<span id="steps"></span><button id="prev">← 上一段</button><button id="next">下一段 →</button>
+</nav>
+<div class="line"><span id="tag"></span><span id="meta"></span></div>
+<p id="note"></p><section id="views"></section>
+<footer>绿色边框标出运动变化最强的时刻。每行依次显示起始、变化前、变化最强、变化后和末尾五张原图。点击图片查看原始画面。<br>
+帧号从 0 开始，区间不包含右端。边界来自战后分析。编号表示相似运动，尚未核实招式名称。架势变化不能单独证明弹反。</footer>
+</main>
+<script type="application/json" id="items">__ITEMS__</script>
+<script>
+const items=JSON.parse(document.getElementById('items').textContent);
+const $=id=>document.getElementById(id);
+const states={recognized:'沿用',promoted:'首次建组',pending:'当时未知',unknown:'未匹配',ambiguous:'多个匹配',low_visibility:'可见范围不足'};
+const evidence={sent:'实发防御',simulated:'模拟防御',blocked:'受限建议',busy:'持键中建议',hp_drop:'狼掉血',posture_only:'架势变化'};
+const label=r=>states[r.status]+(r.before||r.new?' '+(r.before||r.new):'');
+let filtered=[];
+for(const id of [...new Set(items.map(v=>v.group).filter(Boolean))].sort()) $('group').add(new Option('编号 '+id,id));
+function strip(title,o){
+ const line=document.createElement('div');line.className='line';
+ const head=document.createElement('h2');head.textContent=title;line.append(head);
+ const msg=document.createElement('small');msg.textContent=o.folder+'　['+o.start+', '+o.end+')';line.append(msg);
+ const section=document.createElement('div');section.className='strip';
+ for(const n of o.picks){
+  const frame=document.createElement('figure'),a=document.createElement('a'),img=document.createElement('img'),caption=document.createElement('figcaption');
+  a.href=o.path+'/'+String(n).padStart(8,'0')+'.jpg';a.target='_blank';a.rel='noopener';
+  img.src=a.href;img.alt=title+'　第 '+n+' 帧';caption.textContent=n;a.append(img,caption);frame.append(a);section.append(frame);
+ }
+ $('views').append(line,section);
+}
+function show(){
+ const i=$('list').selectedIndex,r=filtered[i];
+ $('views').replaceChildren();$('steps').textContent=(i+1)+' / '+filtered.length;
+ $('prev').disabled=i<=0;$('next').disabled=i+1>=filtered.length;
+ $('tag').textContent=r?label(r):'没有符合条件的片段';$('meta').textContent='';$('note').textContent='';
+ if(!r)return;
+ $('meta').textContent='第 '+r.segment+' 段'+(r.distance!=null?'　轨迹距离 '+r.distance.toFixed(3)+'，越小越接近':'');
+ const notes=[...r.suggestions,...r.changes].map(k=>evidence[k]);
+ if(r.action)notes.unshift('开局动作组 '+(r.action.action_before||'未知')+'，战后 '+(r.action.action_after||'未归组'));
+ if(r.status==='pending'&&r.group)notes.push('后来有相似片段，现归入 '+r.group);
+ if(!r.right&&r.distance!=null)notes.push('旧录制已移动或缺失');
+ $('note').textContent=notes.join('　·　')||'本段未记录到防御建议或状态变化';
+ strip('本次观察',r.left);
+ if(r.right)strip(r.status==='promoted'?'首次出现的片段':r.status==='ambiguous'?'最相似的候选':'已保存的样例',r.right);
+}
+function filter(){
+ const f=$('filter').value,id=$('group').value;
+ filtered=items.filter(r=>(!id||r.group===id)&&(f==='all'||r.status===f||(f==='unknown'&&r.status==='pending')||
+   (f==='suggest'&&r.suggestions.length>0)));
+ $('list').replaceChildren(...filtered.map(r=>new Option('帧 '+r.left.peak+'　'+label(r))));
+ const first=filtered.findIndex(r=>r.right);if(first>=0)$('list').selectedIndex=first;
+ show();
+}
+$('filter').onchange=$('group').onchange=filter;$('list').onchange=show;
+$('wide').onchange=()=>document.body.classList.toggle('wide',$('wide').checked);
+$('prev').onclick=()=>{$('list').selectedIndex--;show()};$('next').onclick=()=>{$('list').selectedIndex++;show()};
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT')return;
+ if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click();
+});
+filter();
+</script>
+</html>

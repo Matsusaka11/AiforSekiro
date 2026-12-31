@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>跨场动作库</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111417;color:#f5f4ee;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1450px;margin:auto;padding:24px 4vw}h1,h2,h3{margin:0}h1{font-size:24px}h2{font-size:20px}h3{font-size:16px;color:#72daba}
+header,.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}header{justify-content:space-between}
+a{color:#72daba;text-decoration:none}a:hover{text-decoration:underline}p,small{color:#a9b8bc;margin:6px 0 14px}
+details{margin:12px 0;border:1px solid #394449;padding:12px 16px;border-radius:6px}summary{cursor:pointer;color:#e3c28d}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #343a40;text-align:left;padding:7px;vertical-align:top}
+.scroll{overflow:auto}#ids{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}#ids a{border-radius:4px;background:#1f272c;padding:4px 10px;font-variant-numeric:tabular-nums}
+#ids a.active{color:#111417;background:#72daba;font-weight:bold}.frames{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 20px}
+figure{margin:0;overflow:hidden}figcaption{color:#b8c6ca;text-align:center;font-size:13px}img{display:block;width:100%;aspect-ratio:1.24;object-fit:cover;border:2px solid transparent;border-radius:4px}
+figure:nth-child(3) img{border-color:#72daba}body.wide img{aspect-ratio:16/9}#panels{margin-top:18px}#tag{color:#e3c28d}
+@media(max-width:650px){main{padding:16px 10px}.frames{gap:2px}#ids a{padding:3px 7px}figcaption{font-size:11px}}
+</style>
+<main>
+<header><h1>跨场动作库</h1><a href="index.html">返回本场逐段对照</a><label><input id="wide" type="checkbox"> 显示完整画面</label></header>
+<p>选择编号，按出现顺序查看各场的五张原图。绿色边框标出运动变化最强的时刻。点击图片可以放大查看。</p>
+<details id="details"><summary id="heading"></summary>
+<p>只比较本场开始前已重复至少两次的编号顺序。连续片段之间最多间隔 180 毫秒，未知动作会中断序列。长序列可能包含表中的短序列。下表用于检查候选分支。</p>
+<div class="scroll"><table><thead><tr><th>连续编号</th><th>过去出现次数</th><th>过去接续</th><th>本场区间与后续</th></tr></thead><tbody id="matches"></tbody></table></div>
+</details>
+<nav id="ids" aria-label="编号"></nav>
+<div class="row"><h2 id="name"></h2><span id="tag"></span></div>
+<p>首次出现的片段当时记为未知。相似片段再次出现后，教师为两者建立编号。只读验证不会改动动作库。</p>
+<section id="panels"></section>
+</main>
+<script type="application/json" id="groups">__GROUPS__</script>
+<script type="application/json" id="data">__MATCHES__</script>
+<script>
+const $=id=>document.getElementById(id),groups=JSON.parse($('groups').textContent),seqs=JSON.parse($('data').textContent);
+const names={pending:'首次观察',promoted:'建立编号',recognized:'沿用编号',validation:'只读验证'};
+function link(id){
+ const a=document.createElement('a');a.href='#'+id;a.textContent=id;
+ a.addEventListener('click',()=>{$('details').open=false;});return a;
+}
+function range(item){return '['+item.start+', '+item.end+')'}
+$('heading').textContent='本场重现了 '+seqs.length+' 种已记录的连续编号，点击查看';
+for(const seq of seqs){
+ const tr=document.createElement('tr');
+ const labels=document.createElement('td');
+ seq.labels.forEach((id,i)=>{if(i)labels.append(' → ');labels.append(link(id))});tr.append(labels);
+ for(const text of [seq.historical.length,Object.keys(seq.continuations).join(' / ')||'未知',
+  seq.observations.map(row=>range(row)+' → '+(row.following||'未知')).join('　')]){
+  const td=document.createElement('td');td.textContent=text;tr.append(td)
+ }
+ $('matches').append(tr);
+}
+const ids=Object.keys(groups).sort();
+for(const key of ids)$('ids').append(link(key));
+function show(){
+ const query=location.hash.slice(1),id=ids.includes(query)?query:ids[0];
+ for(const a of $('ids').children)a.classList.toggle('active',a.textContent===id);
+ $('panels').replaceChildren();
+ if(!id){$('name').textContent='目前没有已编号的动作';return}
+ const rows=groups[id];
+ $('name').textContent='候选 '+id;
+ $('tag').textContent=rows.length+' 个片段，来自 '+new Set(rows.map(x=>x.folder)).size+' 场录制';
+ for(const row of rows){
+  const top=document.createElement('div');top.className='row';
+  const h=document.createElement('h3');h.textContent=names[row.status];top.append(h);
+  const text=document.createElement('span');text.textContent=row.folder+'　'+range(row);top.append(text);
+  const strip=document.createElement('div');strip.className='frames';
+  for(const n of row.picks){
+   const figure=document.createElement('figure'),a=document.createElement('a'),img=document.createElement('img'),cap=document.createElement('figcaption');
+   a.href=row.path+'/'+String(n).padStart(8,'0')+'.jpg';a.target='_blank';a.rel='noopener';img.src=a.href;img.alt=row.folder+' 帧 '+n;img.loading='lazy';cap.textContent=n;
+   a.append(img,cap);figure.append(a);strip.append(figure)
+  }
+  $('panels').append(top,strip);
+ }
+}
+window.addEventListener('hashchange',show);
+$('wide').onchange=()=>document.body.classList.toggle('wide',$('wide').checked);
+show();
+</script></html>

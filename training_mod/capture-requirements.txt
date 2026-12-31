@@ -1,0 +1,2 @@
+# Windows x64, CPython 3.9+ ABI. OpenCV and NumPy are already project dependencies.
+windows-capture==2.0.1 --hash=sha256:209c2318e2168802b9afd1005e99499639e8835e71a1e188a3ddc77c7ccc3f04

@@ -1,0 +1,13 @@
+run,in_air,after_frame,reference
+run-4139-16122,300,323,paired_posture
+run-4139-16122,1011,1034,hp_drop
+run-4139-16122,1615,1638,paired_posture
+run-4139-16122,3351,3374,paired_posture
+run-4139-16122,4712,4736,paired_posture
+run-4139-16122,5466,5489,paired_posture
+run-4139-16122,6053,6076,paired_posture
+run-4139-16122,7206,7228,paired_posture
+run-4139-16122,8256,8279,paired_posture
+run-4139-16122,9466,9488,paired_posture
+run-4139-16122,13185,13207,paired_posture
+run-4139-16122,15919,15942,paired_posture
